@@ -25,6 +25,16 @@
 - Commit: `make listado` (PATH con /c/msys64/usr/bin), gate desde PowerShell
   (& python313 C:/Users/Antxiko/.claude/plugins/cache/forja/forja/2.1.0/scripts/forensic-gate.py), commit con antxiko@gmail.com.
 
+## Hecho despues (noche)
+- MP3 42 en work/mp3 (copiados a docs/audio como sonido_NN_chip). maquina.py tiene trampas{pc: f}.
+- coteja_musica.py: efectos saltados por trampa en 4A8F, registros PSG 0-13, corte en calla/funde (4AA5/4AB9),
+  fase forzada con trampa en el ret de primera_fase (4118). Titulo 3044/3044, fases 1-2 iguales (seguia corriendo).
+- PUNTOS EN PANTALLA = RAM x 10 (0 fijo del fondo): visitas a 100.000/1.000.000/5.000.000 en pantalla.
+- Web escrita: docs/*.md EN y es/, contenido_web.py, README(.es), LICENSE, .recomp.json; tools/secretos.py
+  (grifo_abajo.gif, niveles.png). Musica: generador en el scratchpad pag_musica.py (CAB_EN/CAB_ES con COTEJO a
+  sustituir); si se pierde, rehacer THE-MUSIC.md con 14 secciones x 3 audios ?v=sha1[:8].
+- Falta: make web (jekyll + check_enlaces), mirar portada, commit, memoria, PREGUNTAR antes de publicar.
+
 ## Pendiente (en orden)
-5. Resultado del cotejo + MP3. 6. Redactar secretos. 7. Web EN/ES Jekyll (molde Puyo), README, .recomp.json.
+5. Resultado del cotejo. 6. Redactar secretos. 7. Web EN/ES Jekyll (molde Puyo), README, .recomp.json.
 8. PREGUNTAR antes de publicar (repo antxiko/GorbysPipeline-disassembly, Pages, portada grupo Compile + noticia).

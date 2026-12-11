@@ -147,9 +147,11 @@ def visita(n):
     g.m.ram[0xC814] = n
     g.m.ram[0xC80F] = (0x01, 0x10, 0x50)[n]
     g.graba = True
+    g.hasta(lambda m: any(m.ram[0xD000 + 32 * k] == 0x0A for k in range(32)))   # sale la visita (objeto 0x0A)
+    sale = len(g.ims)
     g.hasta(lambda m: m.ram[0xC814] == n + 1)
     g.cuadros(30)
-    g.guarda("visita_%d.gif" % (n + 1))
+    g.guarda("visita_%d.gif" % (n + 1), desde=max(0, sale - 180))   # con la tuberia que la llama
 
 
 def pausa():

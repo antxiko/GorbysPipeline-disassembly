@@ -3906,7 +3906,7 @@ visita:		; Al pasar los puntos de m01:5F2E sale el siguiente de los tres que cru
 	add hl,de			;5f01   ; en m01:5F2E
 	ld c,(hl)			;5f02   ; C = los puntos que pide
 	inc hl			;5f03   ; al dibujo
-	ld a,(0c80eh)		;5f04   ; por encima de 999.999 no sale ninguno mas
+	ld a,(0c80eh)		;5f04   ; por encima de 999.999 (9.999.990 en pantalla) no sale ninguno mas
 	and a			;5f07   ; cien mil o mas
 	ret nz			;5f08
 	ld a,(0c80fh)		;5f09   ; aun no llega
@@ -3934,7 +3934,8 @@ visita:		; Al pasar los puntos de m01:5F2E sale el siguiente de los tres que cru
 
 ; ----------------------------------------------------------------------
 ; DATOS visitas: Tres, de 4 bytes: los puntos (0xC80F: 01 = 10.000, 10 =
-;   100.000, 50 = 500.000), la linea del aviso, la velocidad de su animacion y
+;   100.000, 50 = 500.000; en pantalla 100.000, 1.000.000 y 5.000.000, por el
+;   0 fijo del marcador), la linea del aviso, la velocidad de su animacion y
 ;   su primer dibujo de sprites (0x29, 0x2B, 0x2D)
 ;   0x5f2e..0x5f3a  (12 bytes)
 DATA_visitas:
@@ -4485,7 +4486,7 @@ DATA_orden_tuberias:
 ; ======================================================================
 
 
-pinta_puntos:		; SCORE: 8 cifras BCD sin ceros delante
+pinta_puntos:		; SCORE: 8 cifras BCD sin ceros delante; detras queda un 0 que no pinta nadie (esta en el fondo): en pantalla, los puntos x 10 (medido: 0x00010070 sale 100700)
 	ld hl,0635dh		;6307   ; la orden de SCORE
 	ld de,0d411h		;630a
 	ld bc,0000eh		;630d

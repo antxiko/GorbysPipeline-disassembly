@@ -242,7 +242,7 @@ L 0x5E3A chica_peq_borra  Borra el borde que deja al moverse (tres HMMV de una l
 L 0x5E91 se_acabo  LA PARTIDA SE ACABA: estado 1, el objeto 0 al tipo 9, sin agua ni caja, 600 cuadros, sin sprites
 L 0x5EAC obj_game_over  Tipo 9: GAME OVER, la musica 0x0D y hasta 600 cuadros o un boton; records (m01:605B) y al titulo
 L 0x5EF1 visita  Al pasar los puntos de m01:5F2E sale el siguiente de los tres que cruzan la pantalla (uno por partida cada uno): su aviso y el objeto 0x0A
-D 0x5F2E 0x5F3A visitas  Tres, de 4 bytes: los puntos (0xC80F: 01 = 10.000, 10 = 100.000, 50 = 500.000), la linea del aviso, la velocidad de su animacion y su primer dibujo de sprites (0x29, 0x2B, 0x2D)
+D 0x5F2E 0x5F3A visitas  Tres, de 4 bytes: los puntos (0xC80F: 01 = 10.000, 10 = 100.000, 50 = 500.000; en pantalla 100.000, 1.000.000 y 5.000.000, por el 0 fijo del marcador), la linea del aviso, la velocidad de su animacion y su primer dibujo de sprites (0x29, 0x2B, 0x2D)
 L 0x5F3A obj_visita  Tipo 0x0A: cruza la pantalla de derecha a izquierda; al salir, 0xC814 + 1
 L 0x5F7D obj_chica  Tipo 0x0B: LA CHICA DE LAS BANDERAS (abajo a la izquierda): cambia de postura cada 64 cuadros, cada 16 mientras cruza una visita (el objeto 4)
 L 0x5FA3 chica_postura  La chica en la postura A (0 o 1): 80 x 64 de la pagina 1, linea 192 (x 0 o 0x50, el bloque 7) a (0x10, 0x70) de la pagina 0
@@ -265,7 +265,7 @@ L 0x62AF pinta_fase  STAGE (0xC80C)
 D 0x62CD 0x62DB orden_fase  HMMM de STAGE
 L 0x62DB pinta_tuberias  PIPES (0xC80D)
 D 0x62F9 0x6307 orden_tuberias  HMMM de PIPES
-L 0x6307 pinta_puntos  SCORE: 8 cifras BCD sin ceros delante
+L 0x6307 pinta_puntos  SCORE: 8 cifras BCD sin ceros delante; detras queda un 0 que no pinta nadie (esta en el fondo): en pantalla, los puntos x 10 (medido: 0x00010070 sale 100700)
 D 0x635D 0x636B orden_puntos_m  HMMM de SCORE
 L 0x636B puntos_tuberia  LOS PUNTOS DE UNA TUBERIA: (piezas - 1) x 10 + casillas x piezas + las de la pieza 7 x piezas x 5, en BCD y tantas veces como (nivel - 1) x 9 + fase; y las visitas
 L 0x63AB a_bcd  HL en binario a BCD (C D E)
@@ -840,7 +840,7 @@ C 0x5ED5 o un boton
 C 0x5EDB los records y al titulo
 C 0x5EF4 ya salieron los tres
 C 0x5EF7 los 4 bytes del siguiente
-C 0x5F04 por encima de 999.999 no sale ninguno mas
+C 0x5F04 por encima de 999.999 (9.999.990 en pantalla) no sale ninguno mas
 C 0x5F09 aun no llega
 C 0x5F0E la linea, la velocidad y el dibujo
 C 0x5F14 los patrones 56-63 (lineas 0xEE-0xEF) de la visita: 2 lineas de la reserva desde A

@@ -92,6 +92,7 @@ class Maquina(Msx):
         self.calslt = []
         self.int_ram = 0
         self.espias = {}           # pc: [(cuadro, a, vuelta)] cada vez que se pasa por alli (con la RAM en la pagina)
+        self.trampas = {}          # pc: f(maquina) -> True si se encarga ella (y deja el pc donde toque)
         self.linea_cuadro = -1
         self.lineas = 0
         self.vueltas = []          # (sp, pagina, slot de antes) de cada CALSLT sin volver
@@ -352,6 +353,8 @@ class Maquina(Msx):
                     raise ParadaZ80("halt con di en 0x%04X" % pc)
         if pc in self.espias and self.slot[pc >> 14] == RAM:
             self.espias[pc].append((self.cuadros, self.a, self._leer16(self.sp)))
+        if pc in self.trampas and self.slot[pc >> 14] == RAM and self.trampas[pc](self):
+            return
         if pc == VUELTA or pc == VUELTA_INT:
             self._vuelta()
             return
