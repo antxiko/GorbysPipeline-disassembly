@@ -295,8 +295,10 @@ DATA_sprites_pag1_rle:
 ; ----------------------------------------------------------------------
 ; DATOS sprites_pag2_rle: RLE (m01:4B85) a la VRAM 0x16000, 8192 bytes: las
 ;   letras A-Z & - corazon . flecha, STAGE 1357 y las cifras 0-9 del marcador
-;   (lineas 192-215) y los tramos de tuberia del mapa con sus ciudades
-;   (224-255, paleta m01:4ECA) (pagina 2)
+;   (lineas 192-215) los patrones de los sprites de los fuegos del final
+;   (224-239: m01:65F8 los copia a la tabla de 0x7000) y los mismos 40 trozos
+;   del mapa sin la tuberia (240-255, paleta m01:4ECA: m01:65D1 borra con
+;   ellos la tuberia al empezar la partida) (pagina 2)
 ;   0x90e6..0xa0c5  (4063 bytes)
 DATA_sprites_pag2_rle:
 	defb 0ffh,0ffh,082h,0ffh,010h,0fbh,0bbh,0ffh,0fbh,0bbh,0bbh,0ffh,0ffh,0fbh,0bbh,0ffh	; 90e6  ................
@@ -555,9 +557,11 @@ DATA_sprites_pag2_rle:
 	defb 090h,009h,08dh,099h,001h,019h,08ch,099h,003h,091h,019h,099h,0e0h,000h,000h	; a0b6  ...............
 
 ; ----------------------------------------------------------------------
-; DATOS sprites_pag3_rle: RLE (m01:4B85) a la VRAM 0x1E000, 8192 bytes: los
-;   cuadros del nino de arriba a la derecha, los destellos y las piezas del
-;   tablero, vacias y con agua (pagina 3, lineas 192-255)
+; DATOS sprites_pag3_rle: RLE (m01:4B85) a la VRAM 0x1E000, 8192 bytes: los 40
+;   tramos del mapa con la tuberia negra (192-207, paleta m01:4ECA, m01:6487),
+;   los cuadros del nino de arriba a la derecha y sus destellos (208-223,
+;   m01:5E05) y las casillas del tablero (224-235 vacias, 240-251 con agua,
+;   m01:58F5) (pagina 3)
 ;   0xa0c5..0xb15a  (4245 bytes)
 DATA_sprites_pag3_rle:
 	defb 008h,099h,099h,014h,025h,065h,024h,019h,099h,083h,088h,001h,087h,084h,088h,00fh	; a0c5  ....%e$.........

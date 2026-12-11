@@ -1,4 +1,23 @@
-# HANDOFF GORBY (2026-12-11) - mision en .forja/mission.md (final fijado, 8 puntos; NO subir sin OK)
+# HANDOFF GORBY (2026-12-11, tarde) - mision en .forja/mission.md (final fijado, 8 puntos; NO subir sin OK)
+
+## Estado (commits locales cf8877d, e1374b5, b22fcde, 9c0bf92)
+- PUNTO 1 HECHO: todo el disco con dueno, 0 "sin identificar", m01 40,6 %, 0 flojas, make verify sha1 igual, 9 tests, gate verde.
+- PUNTO 2 HECHO: RLE (graficos.py) cotejado: la VRAM del juego en el cuadro 300 = decodificador (tests/test_formatos.py);
+  musica recorrida con tools/partitura.py (24 sonidos, 607 B que nadie pide, nombrados en src/d02.mano).
+- Hallazgos: sectores 14-17 = lista de ficheros de desarrollo (GOL.COM=m01, SDDAT.DAT=musica, GMM/TIT/MAP/RE/GMBG/GMOBJA/
+  TIMB.CND = bloques 3-9, DMTINY.SYS = residente) con tamanos exactos y sellos unix de 1991 (Puyo decia "no son fechas":
+  son segundos desde 1970 -> avisar al usuario, NO tocar Puyo sin permiso). Patrones de sprites en 0x7000 (R6=0x0E) se
+  rehacen por YMMM desde la reserva del bloque 8 (0x6000): m01:65EF, 5A53 (grifo), 56DB (especial), 5F14 (visita).
+- Sonidos: 1 titulo, 2-0x0A fases 1-9, 0x0C fase hecha, 0x0D game over, 0x10-0x17 efectos; 0x0B, 0x0E/0x0F sin pedir.
+
+## Pendiente (en orden)
+3. Graficos TODOS desde el disco (reducida + 1:1): 4 paginas, reserva de sprites, dibujos de 0x4F2A montados, piezas.
+   Cotejar con nuestro emulador. Interpretaciones de m01 aun sin cotejar: visitas 5EF1/5F3A, luz 5F7D, chica 5D16,
+   fuegos 660D, especiales 0x0C/0x0F/0x13, puntos.
+4. GIF con tools/maquina.py (demo? partida, fase hecha/mapa, final). 5. MP3 (PUYOPUYO_DISAM/tools musica.py, sonido.py,
+   fmsynth.c) cotejados. 6. Secretos/fallos. 7. Web. 8. Preguntar antes de publicar.
+
+## (anterior)
 
 ## Hecho-verificado
 - Taller GORBY_DISAM (git init local, sin commits aun). gorby.dsk = FERPECT, sha1 b42d7acb... (make comprueba OK).

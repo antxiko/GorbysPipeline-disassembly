@@ -13,14 +13,14 @@ C 0x4045 bloque 9 (A + 1) a la pagina 0: los creditos
 C 0x404C los sprites fuera
 C 0x4058 fundido a la paleta de los creditos (m01:4F0A)
 C 0x405E bloque 4 a la pagina 1: el titulo
-C 0x4065 bloque 5 a la pagina 2: la partida (tablero, chica, marcos)
-C 0x406C bloque 6 a la pagina 3: piezas, letras, Gorby y lo demas
+C 0x4065 bloque 5 a la pagina 2: el mapa de Eurasia (la fase hecha y el final)
+C 0x406C bloque 6 a la pagina 3: la tabla de records
 C 0x4073 bloque 8 a 0x6000 de la pagina 0 (debajo de lo visible)
-C 0x4078 bloque 7: los dibujos de los sprites (m01:4B85)
+C 0x4078 bloque 7 a las lineas 192-255 de las paginas 1-3: la chica, las letras, el nino, las piezas y los patrones de los fuegos (m01:4B85)
 C 0x407B fundido a negro
 C 0x407E se ve la pagina 1 (el titulo)
 C 0x4083 la paleta del titulo (m01:4EAA)
-C 0x4089 bloque 3 a la pagina 0
+C 0x4089 bloque 3 a la pagina 0: la pantalla de la partida (encima de los creditos)
 C 0x4090 el bloque 2 en 0x8000: la musica, que se queda ahi
 C 0x4093 el sonido: chips y la musica de 0x8000 (m01:4A48)
 C 0x4096 la musica avanza en cada interrupcion
@@ -31,8 +31,8 @@ L 0x40D1 fase_siguiente  (desde m01:6519, tras la fase 9) el nivel siguiente des
 L 0x40D4 fase  (desde m01:64D7) monta la fase 0xC80C y el bucle
 L 0x40D7 bucle  EL BUCLE DE LA PARTIDA: espera el cuadro, la pausa con STOP (m01:4E81), los 32 objetos y los sprites
 L 0x40F0 puntos_a_cero  Puntos, contador de piezas hasta la especial (20) y la cuenta de visitas a 0; la caja del marcador (m01:667F)
-L 0x4110 primera_fase  Fase 1 y el dibujo de las fases ya hechas (m01:65D1)
-L 0x4119 monta_fase  Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la chica (8), el jugador (1), la siguiente (7), el agua (6) y el 0x0B; velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
+L 0x4110 primera_fase  Fase 1 y el mapa sin tuberia (m01:65D1)
+L 0x4119 monta_fase  Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la pareja (0), la caja de la siguiente (1), el agua (2), el nino (3, tipo 8) y la chica de las banderas (5, tipo 0x0B); velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
 C 0x4146 0xC80C: la fase (1-9); cada una 4 bytes en m01:41B2
 C 0x4157 0xC80B: el nivel (1-10); 4 bytes cada uno en m01:41D6
 C 0x4166 la velocidad de caida: la de la fase mas la del nivel
@@ -147,8 +147,8 @@ L 0x4B16 sin_uso_borra_aviso  Nadie la llama: prog2:19AF con A = 2
 L 0x4B2C sin_uso_aviso  Nadie la llama: prog2:19AF con A = 3 y luego 2
 D 0x4B49 0x4B4B musica_en  0x8000: donde esta la musica (para m01:4A65)
 L 0x4B4B grafico_a_pagina  Lee el bloque A + 1 en 0x8000 (ram:C009) y lo descomprime (m01:4BAE) a la pagina D de la VRAM
-L 0x4B6D grafico_a_6000  Lee el bloque A + 1 y lo descomprime en 0x6000 de la VRAM (pagina 0, lineas 192-255)
-L 0x4B85 sprites_dibujos  Bloque 7: tres trozos seguidos a 0xE000 (dibujos de sprites), 0x16000 y 0x1E000
+L 0x4B6D grafico_a_6000  Lee el bloque A + 1 y lo descomprime en 0x6000 de la VRAM (pagina 0, lineas 192-223: la reserva de los patrones de los sprites)
+L 0x4B85 bloque7_abajo  Bloque 7: tres trozos seguidos a 0xE000, 0x16000 y 0x1E000 (las lineas 192-255 de las paginas 1, 2 y 3): la chica y sus caras; las letras, las cifras y los patrones de los fuegos; el nino y las piezas del tablero
 L 0x4BAE descomprime  EL COMPRIMIDO DE LOS GRAFICOS: a la VRAM en DE desde HL; 0 acaba; con el bit 7, (n & 0x7F) veces el byte siguiente; si no, n bytes tal cual
 L 0x4BD1 lee_musica  El bloque 2 en 0x8000: la musica
 L 0x4BDD pon_sprite  El dibujo de sprites A (m01:4F2A) en (B = Y, C = X) al bufer de 0xC800: cada sprite (dy, dx, dibujo, color) hasta 0x80
@@ -174,7 +174,7 @@ D 0x4ECA 0x4EEA paleta_final  La paleta del final (m01:6461)
 D 0x4EEA 0x4F0A paleta_partida  La paleta de la partida y de la tabla
 D 0x4F0A 0x4F2A paleta_creditos  La paleta de los creditos
 D 0x4F2A 0x4F98 dibujos_sprites  Los 55 dibujos hechos de sprites: puntero a su lista (m01:4BDD)
-D 0x4F98 0x51B9 listas_sprites  Las listas: (dy, dx, dibujo, color) por sprite, 0x80 acaba; el color con 0x40 (CC) se suma al del sprite anterior
+D 0x4F98 0x51B9 listas_sprites  Las listas: (dy, dx, dibujo, color) por sprite, 0x80 acaba; el color con 0x40 (CC) se suma al del sprite anterior. FALLO: el globo (0x2B, 0x2C, en 0x50D5 y 0x50E6) pide para la cesta el sprite 0xEA, que en 16 x 16 es el 0xE8 otra vez (el VDP no mira los 2 bits bajos): la cesta sale toda del color 0x0F (6 OR 0x0F) y el patron 0xEC / 0xFC (13 puntos) no se ve nunca; el 0x2D si pide el 0xEC. El cohete (0x29, 0x2A) tambien pide 0xEA / 0xFA, pero con el color 0 y su 0xEC esta vacio
 D 0x51B9 0x51E9 tipos_objeto  La rutina de cada uno de los 24 tipos de objeto
 L 0x51E9 obj_nada  Tipo 0: el objeto libre
 L 0x51EA cae_rapido  Mueve la Y: con abajo pulsado a 0x80 (4 puntos por cuadro), si no a su velocidad (IX+6)
@@ -244,9 +244,9 @@ L 0x5EAC obj_game_over  Tipo 9: GAME OVER, la musica 0x0D y hasta 600 cuadros o 
 L 0x5EF1 visita  Al pasar los puntos de m01:5F2E sale el siguiente de los tres que cruzan la pantalla (uno por partida cada uno): su aviso y el objeto 0x0A
 D 0x5F2E 0x5F3A visitas  Tres, de 4 bytes: los puntos (0xC80F: 01 = 10.000, 10 = 100.000, 50 = 500.000), la linea del aviso, la velocidad de su animacion y su primer dibujo de sprites (0x29, 0x2B, 0x2D)
 L 0x5F3A obj_visita  Tipo 0x0A: cruza la pantalla de derecha a izquierda; al salir, 0xC814 + 1
-L 0x5F7D obj_luz  Tipo 0x0B: la luz que parpadea (mas rapida con la visita en pantalla)
-L 0x5FA3 luz  Pinta la luz encendida o apagada (A)
-D 0x5FBA 0x5FC8 orden_luz  HMMM de la luz
+L 0x5F7D obj_chica  Tipo 0x0B: LA CHICA DE LAS BANDERAS (abajo a la izquierda): cambia de postura cada 64 cuadros, cada 16 mientras cruza una visita (el objeto 4)
+L 0x5FA3 chica_postura  La chica en la postura A (0 o 1): 80 x 64 de la pagina 1, linea 192 (x 0 o 0x50, el bloque 7) a (0x10, 0x70) de la pagina 0
+D 0x5FBA 0x5FC8 orden_chica  HMMM de 80 x 64 de la pagina 1 (0, 192) a la pagina 0 (0x10, 0x70)
 L 0x5FC8 chica_baila  La musica 0x0C y la lista de m01:6040 para la chica
 L 0x5FD9 chica_paso  Un paso de la lista: brazo arriba o abajo (m01:6022)
 D 0x6004 0x6040 ordenes_chica  Las cuatro ordenes HMMM de la chica (brazos)
@@ -277,13 +277,13 @@ L 0x6487 tramos  Pinta tramos de la lista DE (x, y) hasta (0, 0), con sonido y 2
 L 0x64BC fase_mas  Fase + 1; si llega a 10, el final (m01:64DA)
 L 0x64DA final  EL FINAL DEL NIVEL: objetos 0x17 (fuegos), 480 cuadros, y el nivel siguiente desde la fase 1
 L 0x652F tramos_hasta  Los tramos de las A - 1 fases ya hechas, sin esperar
-D 0x6561 0x65C3 lista_tramos  Las casillas (x, y) del dibujo, fase a fase (0, 0 separa)
-D 0x65C3 0x65D1 orden_tramo  HMMM de un tramo
-L 0x65D1 tramos_hechos  En el marcador, las fases ya hechas
-D 0x65E1 0x65EF orden_tramo2  HMMM de los tramos del marcador
+D 0x6561 0x65C3 lista_tramos  Donde va cada uno de los 40 tramos de 8 x 8 de la tuberia en el mapa (x, y), fase a fase (0, 0 separa): de la derecha (0xF0, 0x98) a la izquierda (0x28, 0x38)
+D 0x65C3 0x65D1 orden_tramo  HMMM de 8 x 8 desde la pagina 3, linea 192 (el mapa con la tuberia negra; cada tramo, 8 a la derecha) a la pagina 2
+L 0x65D1 borra_tramos  El mapa sin tuberia: los 40 tramos de las 9 fases con los trozos de mapa limpio de la pagina 2 (lineas 240-255) encima de los pintados (al empezar la partida)
+D 0x65E1 0x65EF orden_borra_tramo  HMMM de 8 x 8 desde la pagina 2, linea 240 (el mapa limpio) a la pagina 2
 L 0x65EF patrones_sprites  Los patrones 0-63 de los sprites como vienen del disco: lineas 0xC0-0xCF (0x6000, la reserva del bloque 8) a 0xE0-0xEF (0x7000, la tabla, R6 = 0x0E)
-L 0x65F8 fondo_final  El fondo del final (m01:65FE)
-D 0x65FE 0x660D orden_final  HMMM del final
+L 0x65F8 patrones_fuegos  Los patrones de los sprites del final: YMMM de las lineas 224-239 de la pagina 2 (el bloque 7) a las 0xE0-0xEF (0x7000)
+D 0x65FE 0x660D orden_final  YMMM de 16 lineas: SY = 0x2E0 (pagina 2, linea 224), DY = 0xE0
 L 0x660D obj_fuego  Tipo 0x17: el final: en cada sitio de m01:6655 (cada 47 cuadros) los dibujos 0x34-0x37 y el sonido 0x17
 D 0x6655 0x667F fuegos  (x, y) de cada fuego; 0 acaba
 L 0x667F caja_marcador  Borra el marcador (dos HMMV)
@@ -349,11 +349,11 @@ C 0x4126 el objeto 0 (0xD000): la pareja nueva (tipo 1)
 C 0x412B el 1 (0xD020): la caja de la siguiente (tipo 7), con su primera pareja
 C 0x4137 el 2 (0xD040): el agua (tipo 6)
 C 0x413C el 3 (0xD060): el nino (tipo 8)
-C 0x4141 el 5 (0xD0A0): el tipo 0x0B
+C 0x4141 el 5 (0xD0A0): la chica de las banderas (tipo 0x0B)
 C 0x4155 B: la velocidad de la fase
 C 0x4170 0xC812 = (D, E): las salidas de la fase
 C 0x4177 el tablero (m01:57C1) y su dibujo
-C 0x4183 el tipo 0x0B apagado
+C 0x4183 la chica en la postura 0
 C 0x4187 sprites a la vista
 C 0x418A GET READY
 C 0x4190 el marcador: fase, nivel, tuberias y puntos
@@ -850,8 +850,8 @@ C 0x5F4E dos dibujos alternos, cada 2^IX+8 cuadros
 C 0x5F69 sube un punto por cuadro hasta la Y 0
 C 0x5F71 se va: libre
 C 0x5F75 uno mas
-C 0x5F93 parpadeo cada 64 cuadros, cada 16 con alguien cruzando
-C 0x5FAE encendida (A = 1): SX = 0x50 (dibujo de al lado); apagada: 0
+C 0x5F93 cambia de postura cada 64 cuadros (bit 6), cada 16 (bit 4) con alguien cruzando
+C 0x5FAE postura 1: SX = 0x50 (la de al lado); postura 0: SX = 0
 C 0x5FC8 la lista del baile
 C 0x5FD3 la musica 0x0C: la de fase hecha
 C 0x5FD9 0xC815: los cuadros que faltan (bits 0-6) y el brazo (bit 7)
@@ -934,7 +934,7 @@ C 0x6501 480 cuadros
 C 0x6525 el nivel siguiente
 C 0x6532 las A - 1 fases ya hechas
 C 0x6541 (0, 0): la fase siguiente
-C 0x65DC en el marcador, siempre las 9 (A = 10)
+C 0x65DC las 9 fases (A = 10)
 C 0x65EF 16 lineas de la 0xC0 a la 0xE0: 64 patrones
 C 0x660D cada 47 cuadros un sitio nuevo
 C 0x661D (0, x): se acabo
@@ -1596,7 +1596,7 @@ C 0x4164 en la tabla de niveles
 C 0x416A las tuberias
 C 0x4171 el byte bajo
 C 0x4173 HL = las bocas
-C 0x4184 la luz apagada
+C 0x4184 la chica en su sitio
 C 0x418D el cartel
 C 0x419F fundido
 C 0x4255 (DE: los records)

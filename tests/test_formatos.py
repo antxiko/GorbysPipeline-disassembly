@@ -10,14 +10,21 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import disco as D  # noqa: E402
 import graficos as G  # noqa: E402
 import partitura as P  # noqa: E402
+import dibujos as DB  # noqa: E402
+import pantallas as PA  # noqa: E402
 
 
-def ejecuta(cuadros, mira):
-    """El juego desde el arranque, sin tocar nada; mira(cuadro, maquina) en cada cuadro."""
+def ejecuta(cuadros, mira, teclas=()):
+    """El juego desde el arranque; teclas: cuadros en los que se pulsa espacio (fila 8 bit 0) 6 cuadros;
+    mira(cuadro, maquina) en cada cuadro."""
     from maquina import Maquina
     m = Maquina()
     m.arranca()
     for c in range(cuadros):
+        if c in teclas:
+            m.teclas[8] = 0xFE
+        if c - 6 in teclas:
+            m.teclas[8] = 0xFF
         m.cuadro(1)
         mira(c, m)
 
@@ -48,6 +55,62 @@ class Graficos(unittest.TestCase):
         cien = vistas[300]
         for a, b in ((0, 0x7000), (0x8000, 0x20000)):
             self.assertEqual(cien[a:b], bytes(v[a:b]), "VRAM %05X-%05X" % (a, b))
+
+
+class Sprites(unittest.TestCase):
+    def test_la_tabla_de_patrones_de_la_partida(self):
+        # espacio en el titulo y en la tabla: la partida; el agua sale hacia la izquierda (direccion 3): el grifo con
+        # la linea 0xD9 de la reserva (m01:5A65)
+        vista = {}
+
+        def mira(c, m):
+            if c == 899:
+                vista["t"] = bytes(m.vdp.vram[0x7000:0x7800])
+        ejecuta(900, mira, teclas=(300, 600))
+        self.assertEqual(vista["t"], bytes(DB.vram_partida([(0xD9, 0xE6, 1)])[0x7000:0x7800]))
+
+    def test_las_listas(self):
+        ls = DB.listas()
+        self.assertEqual(len(ls), 55)
+        self.assertEqual(ls[0], [])
+        self.assertEqual(len(ls[0x34]), 16)          # el fuego grande: 4 x 4 sprites
+        # en 16 x 16 el VDP no mira los 2 bits bajos del numero: solo el cohete (0x29, 0x2A) y el globo (0x2B, 0x2C)
+        # piden 0xEA / 0xFA, que son 0xE8 / 0xF8 otra vez. El 0xEC / 0xFC del globo tiene dibujo y no sale nunca.
+        raros = sorted({k for k, s in enumerate(ls) for _, _, n, _ in s if n % 4})
+        self.assertEqual(raros, [0x29, 0x2A, 0x2B, 0x2C])
+        globo = DB.vram_partida([(0xD3, 0xEE, 2)])
+        self.assertTrue(any(globo[0x7000 + 0xEC * 8:0x7000 + 0xEC * 8 + 32]))
+
+
+class Pantallas(unittest.TestCase):
+    """Las rutinas de dibujo pasadas a Python (tools/pantallas.py) contra el juego en tools/maquina.py."""
+
+    def test_records_y_fase_1(self):
+        vistas = {}
+
+        def mira(c, m):
+            if c in (449, 700):
+                vistas[c] = bytes(m.vdp.vram)
+        ejecuta(701, mira, teclas=(300, 600))
+        self.assertEqual(vistas[449][0x18000:0x1E000], bytes(PA.tabla_records().vram[0x18000:0x1E000]))
+        o, _ = PA.monta_fase(1, 1)
+        self.assertEqual(vistas[700][0:0x6000], bytes(o.vram[0:0x6000]))
+
+    def test_mapa_forzado(self):
+        # en la partida, desde el bucle (m01:40D7), la fase 3 en 0xC80C y a m01:6461 (LA FASE HECHA)
+        from maquina import Maquina
+        m = Maquina()
+        m.arranca()
+        for c in range(760):
+            m.teclas[8] = 0xFE if c in range(300, 306) or c in range(600, 606) else 0xFF
+            m.cuadro(1)
+        while m.pc != 0x40D7:
+            m._paso()
+        m.ram[0xC80C] = 3
+        m.pc, m.sp = 0x6461, 0xD800
+        m.cuadro(320)
+        self.assertEqual(m.ram[0xC80C], 4)
+        self.assertEqual(bytes(m.vdp.vram[0x10000:0x16000]), bytes(PA.mapa(3).vram[0x10000:0x16000]))
 
 
 class ListaDeFicheros(unittest.TestCase):

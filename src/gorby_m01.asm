@@ -68,21 +68,21 @@ arranque:		; La interrupcion propia en H.KEYI (pop af / jp m01:441A), pila en 0x
 	ld a,003h		;405e   ; bloque 4 a la pagina 1: el titulo
 	ld d,001h		;4060   ; a la pagina 1
 	call grafico_a_pagina		;4062   ; m01:4B4B: A = 3, D = 1
-	ld a,004h		;4065   ; bloque 5 a la pagina 2: la partida (tablero, chica, marcos)
+	ld a,004h		;4065   ; bloque 5 a la pagina 2: el mapa de Eurasia (la fase hecha y el final)
 	ld d,002h		;4067   ; a la pagina 2
 	call grafico_a_pagina		;4069   ; A = 4, D = 2
-	ld a,005h		;406c   ; bloque 6 a la pagina 3: piezas, letras, Gorby y lo demas
+	ld a,005h		;406c   ; bloque 6 a la pagina 3: la tabla de records
 	ld d,003h		;406e   ; a la pagina 3
 	call grafico_a_pagina		;4070   ; A = 5, D = 3
 	ld a,007h		;4073   ; bloque 8 a 0x6000 de la pagina 0 (debajo de lo visible)
 	call grafico_a_6000		;4075   ; m01:4B6D
-	call sprites_dibujos		;4078   ; bloque 7: los dibujos de los sprites (m01:4B85)
+	call bloque7_abajo		;4078   ; bloque 7 a las lineas 192-255 de las paginas 1-3: la chica, las letras, el nino, las piezas y los patrones de los fuegos (m01:4B85)
 	call fundido_negro		;407b   ; fundido a negro
 	ld a,03fh		;407e   ; se ve la pagina 1 (el titulo)
 	ld (0d4d2h),a		;4080   ; R2
 	ld hl,04eaah		;4083   ; la paleta del titulo (m01:4EAA)
 	call fundido_a		;4086   ; fundido desde negro
-	ld a,002h		;4089   ; bloque 3 a la pagina 0
+	ld a,002h		;4089   ; bloque 3 a la pagina 0: la pantalla de la partida (encima de los creditos)
 	ld d,000h		;408b   ; a la pagina 0
 	call grafico_a_pagina		;408d   ; A = 2, D = 0
 	call lee_musica		;4090   ; el bloque 2 en 0x8000: la musica, que se queda ahi
@@ -138,12 +138,12 @@ puntos_a_cero:		; Puntos, contador de piezas hasta la especial (20) y la cuenta 
 	ld (0c81ch),a		;4107
 	ld (0c814h),a		;410a
 	jp caja_marcador		;410d
-primera_fase:		; Fase 1 y el dibujo de las fases ya hechas (m01:65D1)
+primera_fase:		; Fase 1 y el mapa sin tuberia (m01:65D1)
 	ld a,001h		;4110   ; 0xC80C = 1: la fase 1
 	ld (0c80ch),a		;4112
-	call tramos_hechos		;4115
+	call borra_tramos		;4115
 	ret			;4118
-monta_fase:		; Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la chica (8), el jugador (1), la siguiente (7), el agua (6) y el 0x0B; velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
+monta_fase:		; Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la pareja (0), la caja de la siguiente (1), el agua (2), el nino (3, tipo 8) y la chica de las banderas (5, tipo 0x0B); velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
 	call patrones_sprites		;4119   ; los patrones de los sprites como vienen del disco
 	call sprites_fuera		;411c   ; sprites fuera
 	call objetos_a_cero		;411f   ; los objetos a cero
@@ -159,7 +159,7 @@ monta_fase:		; Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; 
 	ld (0d040h),a		;4139   ; (el objeto 2)
 	ld a,008h		;413c   ; el 3 (0xD060): el nino (tipo 8)
 	ld (0d060h),a		;413e   ; (el objeto 3)
-	ld a,00bh		;4141   ; el 5 (0xD0A0): el tipo 0x0B
+	ld a,00bh		;4141   ; el 5 (0xD0A0): la chica de las banderas (tipo 0x0B)
 	ld (0d0a0h),a		;4143   ; (el objeto 5)
 	ld a,(0c80ch)		;4146   ; 0xC80C: la fase (1-9); cada una 4 bytes en m01:41B2
 	dec a			;4149   ; (fase - 1) x 4
@@ -197,8 +197,8 @@ monta_fase:		; Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; 
 	call pinta_tablero		;417a   ; el tablero pintado
 	call pinta_derecha		;417d   ; las bocas de la derecha
 	call pinta_izquierda		;4180   ; y las de la izquierda
-	xor a			;4183   ; el tipo 0x0B apagado
-	call luz		;4184   ; la luz apagada
+	xor a			;4183   ; la chica en la postura 0
+	call chica_postura		;4184   ; la chica en su sitio
 	call sprites_si		;4187   ; sprites a la vista
 	ld hl,04e1dh		;418a   ; GET READY
 	call cartel		;418d   ; el cartel
@@ -1729,7 +1729,7 @@ grafico_a_pagina:		; Lee el bloque A + 1 en 0x8000 (ram:C009) y lo descomprime (
 	ld d,a			;4b67   ; DE = la direccion en la VRAM
 	ld e,000h		;4b68
 	jp descomprime		;4b6a
-grafico_a_6000:		; Lee el bloque A + 1 y lo descomprime en 0x6000 de la VRAM (pagina 0, lineas 192-255)
+grafico_a_6000:		; Lee el bloque A + 1 y lo descomprime en 0x6000 de la VRAM (pagina 0, lineas 192-223: la reserva de los patrones de los sprites)
 	push af			;4b6d
 	call int_no		;4b6e
 	pop af			;4b71
@@ -1740,7 +1740,7 @@ grafico_a_6000:		; Lee el bloque A + 1 y lo descomprime en 0x6000 de la VRAM (pa
 	ld hl,08000h		;4b7c
 	ld de,06000h		;4b7f
 	jp descomprime		;4b82
-sprites_dibujos:		; Bloque 7: tres trozos seguidos a 0xE000 (dibujos de sprites), 0x16000 y 0x1E000
+bloque7_abajo:		; Bloque 7: tres trozos seguidos a 0xE000, 0x16000 y 0x1E000 (las lineas 192-255 de las paginas 1, 2 y 3): la chica y sus caras; las letras, las cifras y los patrones de los fuegos; el nino y las piezas del tablero
 	call int_no		;4b85
 	ld a,006h		;4b88   ; A = 6: el bloque 7
 	call 0c009h		;4b8a
@@ -2139,7 +2139,12 @@ DATA_dibujos_sprites:
 
 ; ----------------------------------------------------------------------
 ; DATOS listas_sprites: Las listas: (dy, dx, dibujo, color) por sprite, 0x80
-;   acaba; el color con 0x40 (CC) se suma al del sprite anterior
+;   acaba; el color con 0x40 (CC) se suma al del sprite anterior. FALLO: el
+;   globo (0x2B, 0x2C, en 0x50D5 y 0x50E6) pide para la cesta el sprite 0xEA,
+;   que en 16 x 16 es el 0xE8 otra vez (el VDP no mira los 2 bits bajos): la
+;   cesta sale toda del color 0x0F (6 OR 0x0F) y el patron 0xEC / 0xFC (13
+;   puntos) no se ve nunca; el 0x2D si pide el 0xEC. El cohete (0x29, 0x2A)
+;   tambien pide 0xEA / 0xFA, pero con el color 0 y su 0xEC esta vacio
 ;   0x4f98..0x51b9  (545 bytes)
 DATA_listas_sprites:
 	defb 080h,0fdh,0feh,000h,007h,0fdh,0feh,004h,04ah,080h,0fdh,0feh,080h,007h,0fdh,0feh	; 4f98  ........J.......
@@ -3969,7 +3974,7 @@ L_5F58:
 	inc a			;5f78
 	ld (0c814h),a		;5f79
 	ret			;5f7c
-obj_luz:		; Tipo 0x0B: la luz que parpadea (mas rapida con la visita en pantalla)
+obj_chica:		; Tipo 0x0B: LA CHICA DE LAS BANDERAS (abajo a la izquierda): cambia de postura cada 64 cuadros, cada 16 mientras cruza una visita (el objeto 4)
 	ld a,(ix+001h)		;5f7d
 	and a			;5f80   ; ya en marcha
 	jr nz,L_5F8B		;5f81
@@ -3982,7 +3987,7 @@ L_5F8B:
 	inc a			;5f8e
 	ld (ix+009h),a		;5f8f
 	ld c,a			;5f92
-	ld b,006h		;5f93   ; parpadeo cada 64 cuadros, cada 16 con alguien cruzando
+	ld b,006h		;5f93   ; cambia de postura cada 64 cuadros (bit 6), cada 16 (bit 4) con alguien cruzando
 	ld a,(0d080h)		;5f95
 	and a			;5f98
 	ld a,c			;5f99
@@ -3992,21 +3997,22 @@ L_5F9E:
 	rra			;5f9e
 	djnz L_5F9E		;5f9f
 	and 001h		;5fa1
-luz:		; Pinta la luz encendida o apagada (A)
+chica_postura:		; La chica en la postura A (0 o 1): 80 x 64 de la pagina 1, linea 192 (x 0 o 0x50, el bloque 7) a (0x10, 0x70) de la pagina 0
 	ld hl,05fbah		;5fa3
 	ld de,0d411h		;5fa6
 	ld bc,0000eh		;5fa9
 	ldir		;5fac
-	neg		;5fae   ; encendida (A = 1): SX = 0x50 (dibujo de al lado); apagada: 0
+	neg		;5fae   ; postura 1: SX = 0x50 (la de al lado); postura 0: SX = 0
 	and 050h		;5fb0
 	ld (0d411h),a		;5fb2
 	ld a,0d0h		;5fb5
 	jp orden_vdp		;5fb7
 
 ; ----------------------------------------------------------------------
-; DATOS orden_luz: HMMM de la luz
+; DATOS orden_chica: HMMM de 80 x 64 de la pagina 1 (0, 192) a la pagina 0
+;   (0x10, 0x70)
 ;   0x5fba..0x5fc8  (14 bytes)
-DATA_orden_luz:
+DATA_orden_chica:
 	defb 000h,000h,0c0h,001h,010h,000h,070h,000h,050h,000h,040h,000h,000h,000h	; 5fba  ......p.P.@...
 
 ; ======================================================================
@@ -4727,7 +4733,7 @@ final:		; EL FINAL DEL NIVEL: objetos 0x17 (fuegos), 480 cuadros, y el nivel sig
 	ld (0d006h),a		;64f0
 	ld a,018h		;64f3
 	ld (0d026h),a		;64f5
-	call fondo_final		;64f8   ; el fondo
+	call patrones_fuegos		;64f8   ; el fondo
 	ld hl,06655h		;64fb   ; los sitios de los fuegos
 	ld (0c81dh),hl		;64fe
 	ld bc,001e0h		;6501   ; 480 cuadros
@@ -4783,8 +4789,9 @@ L_655E:
 	ret			;6560
 
 ; ----------------------------------------------------------------------
-; DATOS lista_tramos: Las casillas (x, y) del dibujo, fase a fase (0, 0
-;   separa)
+; DATOS lista_tramos: Donde va cada uno de los 40 tramos de 8 x 8 de la
+;   tuberia en el mapa (x, y), fase a fase (0, 0 separa): de la derecha (0xF0,
+;   0x98) a la izquierda (0x28, 0x38)
 ;   0x6561..0x65c3  (98 bytes)
 DATA_lista_tramos:
 	defb 0f0h,098h,0e8h,098h,0e0h,098h,0d8h,098h,0d0h,098h,0d0h,090h,000h,000h,0d0h,088h	; 6561  ................
@@ -4796,7 +4803,8 @@ DATA_lista_tramos:
 	defb 000h,000h	; 65c1
 
 ; ----------------------------------------------------------------------
-; DATOS orden_tramo: HMMM de un tramo
+; DATOS orden_tramo: HMMM de 8 x 8 desde la pagina 3, linea 192 (el mapa con
+;   la tuberia negra; cada tramo, 8 a la derecha) a la pagina 2
 ;   0x65c3..0x65d1  (14 bytes)
 DATA_orden_tramo:
 	defb 000h,000h,0c0h,003h,000h,000h,000h,002h,008h,000h,008h,000h,000h,000h	; 65c3  ..............
@@ -4806,18 +4814,19 @@ DATA_orden_tramo:
 ; ======================================================================
 
 
-tramos_hechos:		; En el marcador, las fases ya hechas
+borra_tramos:		; El mapa sin tuberia: los 40 tramos de las 9 fases con los trozos de mapa limpio de la pagina 2 (lineas 240-255) encima de los pintados (al empezar la partida)
 	ld hl,065e1h		;65d1
 	ld de,0d411h		;65d4
 	ld bc,0000eh		;65d7
 	ldir		;65da
-	ld a,00ah		;65dc   ; en el marcador, siempre las 9 (A = 10)
+	ld a,00ah		;65dc   ; las 9 fases (A = 10)
 	jp tramos_hasta		;65de
 
 ; ----------------------------------------------------------------------
-; DATOS orden_tramo2: HMMM de los tramos del marcador
+; DATOS orden_borra_tramo: HMMM de 8 x 8 desde la pagina 2, linea 240 (el mapa
+;   limpio) a la pagina 2
 ;   0x65e1..0x65ef  (14 bytes)
-DATA_orden_tramo2:
+DATA_orden_borra_tramo:
 	defb 000h,000h,0f0h,002h,000h,000h,000h,002h,008h,000h,008h,000h,000h,000h	; 65e1  ..............
 
 ; ======================================================================
@@ -4830,12 +4839,13 @@ patrones_sprites:		; Los patrones 0-63 de los sprites como vienen del disco: lin
 	ld b,010h		;65f1
 	ld d,0e0h		;65f3
 	jp copia_lineas		;65f5
-fondo_final:		; El fondo del final (m01:65FE)
+patrones_fuegos:		; Los patrones de los sprites del final: YMMM de las lineas 224-239 de la pagina 2 (el bloque 7) a las 0xE0-0xEF (0x7000)
 	ld hl,065feh		;65f8
 	jp orden_vdp_hl		;65fb
 
 ; ----------------------------------------------------------------------
-; DATOS orden_final: HMMM del final
+; DATOS orden_final: YMMM de 16 lineas: SY = 0x2E0 (pagina 2, linea 224), DY =
+;   0xE0
 ;   0x65fe..0x660d  (15 bytes)
 DATA_orden_final:
 	defb 000h,000h,0e0h,002h,000h,000h,0e0h,000h,000h,000h,010h,000h,000h,000h,0e0h	; 65fe  ...............
