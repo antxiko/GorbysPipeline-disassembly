@@ -283,7 +283,7 @@ QUE_ES = {
     0x12: "el tablero sube una fila (m01:6A30)", 0x13: "el agua llena una casilla (m01:5ADF, 6726)",
     0x14: "mover la pareja a un lado (m01:53BE, 53E0, 5625, 563A); un tramo del mapa (m01:649C); elegir (m01:42C7, 615F, 6174)",
     0x15: "lo de encima cae (m01:5C78)", 0x16: "sale una especial (m01:56BE)",
-    0x17: "llega una pareja (m01:52AA), las tres especiales (m01:66B8, 67D0, 68FA), el nino salta y cae al acabarse la partida (m01:5D61, 5DEC), una letra del nombre (m01:619E), los fuegos del final (m01:6637)",
+    0x17: "llega una pareja (m01:52AA), las tres especiales (m01:66B8, 67D0, 68FA), la chica pequena salta y cae al acabarse la partida (m01:5D61, 5DEC), una letra del nombre (m01:619E), los fuegos del final (m01:6637)",
 }
 for _f in range(1, 10):
     QUE_ES[_f + 1] = "la musica de la fase %d (m01:41AE)" % _f

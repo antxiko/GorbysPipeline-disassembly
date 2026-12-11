@@ -79,5 +79,5 @@ D 0xA29C 0xA2AE sonido_13  Sonido 0x13, el agua llena una casilla (m01:5ADF, 672
 D 0xA2AE 0xA2C4 sonido_14  Sonido 0x14, mover la pareja a un lado (m01:53BE, 53E0, 5625, 563A); un tramo del mapa (m01:649C); elegir (m01:42C7, 615F, 6174): cabecera y canales
 D 0xA2C4 0xA2E5 sonido_15  Sonido 0x15, lo de encima cae (m01:5C78): cabecera y canales
 D 0xA2E5 0xA2FD sonido_16  Sonido 0x16, sale una especial (m01:56BE): cabecera y canales
-D 0xA2FD 0xA30F sonido_17  Sonido 0x17, llega una pareja (m01:52AA), las tres especiales (m01:66B8, 67D0, 68FA), el nino salta y cae al acabarse la partida (m01:5D61, 5DEC), una letra del nombre (m01:619E), los fuegos del final (m01:6637): cabecera y canales
+D 0xA2FD 0xA30F sonido_17  Sonido 0x17, llega una pareja (m01:52AA), las tres especiales (m01:66B8, 67D0, 68FA), la chica pequena salta y cae al acabarse la partida (m01:5D61, 5DEC), una letra del nombre (m01:619E), los fuegos del final (m01:6637): cabecera y canales
 D 0xA30F 0xA400 relleno_02  Ceros hasta el final del sector: aqui acaba lo que se grabo

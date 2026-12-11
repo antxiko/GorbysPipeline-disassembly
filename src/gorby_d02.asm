@@ -1049,9 +1049,9 @@ DATA_sonido_16:
 
 ; ----------------------------------------------------------------------
 ; DATOS sonido_17: Sonido 0x17, llega una pareja (m01:52AA), las tres
-;   especiales (m01:66B8, 67D0, 68FA), el nino salta y cae al acabarse la
-;   partida (m01:5D61, 5DEC), una letra del nombre (m01:619E), los fuegos del
-;   final (m01:6637): cabecera y canales
+;   especiales (m01:66B8, 67D0, 68FA), la chica pequena salta y cae al
+;   acabarse la partida (m01:5D61, 5DEC), una letra del nombre (m01:619E), los
+;   fuegos del final (m01:6637): cabecera y canales
 ;   0xa2fd..0xa30f  (18 bytes)
 DATA_sonido_17:
 	defb 001h,006h,001h,00eh,000h,000h,000h,000h,001h,008h,0a3h,094h,002h,025h,0e3h,025h	; a2fd  .............%.%

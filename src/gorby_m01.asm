@@ -76,7 +76,7 @@ arranque:		; La interrupcion propia en H.KEYI (pop af / jp m01:441A), pila en 0x
 	call grafico_a_pagina		;4070   ; A = 5, D = 3
 	ld a,007h		;4073   ; bloque 8 a 0x6000 de la pagina 0 (debajo de lo visible)
 	call grafico_a_6000		;4075   ; m01:4B6D
-	call bloque7_abajo		;4078   ; bloque 7 a las lineas 192-255 de las paginas 1-3: la chica, las letras, el nino, las piezas y los patrones de los fuegos (m01:4B85)
+	call bloque7_abajo		;4078   ; bloque 7 a las lineas 192-255 de las paginas 1-3: la chica, las letras, la chica pequena, las piezas y los patrones de los fuegos (m01:4B85)
 	call fundido_negro		;407b   ; fundido a negro
 	ld a,03fh		;407e   ; se ve la pagina 1 (el titulo)
 	ld (0d4d2h),a		;4080   ; R2
@@ -143,7 +143,7 @@ primera_fase:		; Fase 1 y el mapa sin tuberia (m01:65D1)
 	ld (0c80ch),a		;4112
 	call borra_tramos		;4115
 	ret			;4118
-monta_fase:		; Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la pareja (0), la caja de la siguiente (1), el agua (2), el nino (3, tipo 8) y la chica de las banderas (5, tipo 0x0B); velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
+monta_fase:		; Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la pareja (0), la caja de la siguiente (1), el agua (2), la chica pequena (3, tipo 8) y la chica de las banderas (5, tipo 0x0B); velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
 	call patrones_sprites		;4119   ; los patrones de los sprites como vienen del disco
 	call sprites_fuera		;411c   ; sprites fuera
 	call objetos_a_cero		;411f   ; los objetos a cero
@@ -157,7 +157,7 @@ monta_fase:		; Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; 
 	call saca_pareja		;4134   ; saca la primera
 	ld a,006h		;4137   ; el 2 (0xD040): el agua (tipo 6)
 	ld (0d040h),a		;4139   ; (el objeto 2)
-	ld a,008h		;413c   ; el 3 (0xD060): el nino (tipo 8)
+	ld a,008h		;413c   ; el 3 (0xD060): la chica pequena (tipo 8)
 	ld (0d060h),a		;413e   ; (el objeto 3)
 	ld a,00bh		;4141   ; el 5 (0xD0A0): la chica de las banderas (tipo 0x0B)
 	ld (0d0a0h),a		;4143   ; (el objeto 5)
@@ -227,7 +227,8 @@ DATA_fases:
 
 ; ----------------------------------------------------------------------
 ; DATOS niveles: Los 10 niveles, 4 bytes: lo que se suma a la velocidad, las
-;   tuberias que pide cada fase y dos ceros
+;   tuberias que pide cada fase y dos ceros. No hay nivel 11 (m01:6525 no pone
+;   tope): leeria el codigo de m01:41FE
 ;   0x41d6..0x41fe  (40 bytes)
 DATA_niveles:
 	defb 000h,002h,000h,000h,008h,002h,000h,000h,008h,002h,000h,000h,010h,003h,000h,000h	; 41d6  ................
@@ -1317,7 +1318,7 @@ L_48C6:
 L_48CB:
 	ld a,006h		;48cb   ; fila 6
 	call 00141h		;48cd   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
-	bit 5,a		;48d0   ; F1 (bit 5): bit 6
+	bit 5,a		;48d0   ; F1 (bit 5): bit 6. Nadie lo mira: 0xD401, 0xD402 y 0xC804 se leen con las mascaras 0x0F, 0x30, 0x80, 0x02 y 0x0C; F1 solo entra en el azar de m01:4935, como las demas teclas
 	jr nz,L_48D6		;48d2
 	res 6,b		;48d4
 L_48D6:
@@ -1740,7 +1741,7 @@ grafico_a_6000:		; Lee el bloque A + 1 y lo descomprime en 0x6000 de la VRAM (pa
 	ld hl,08000h		;4b7c
 	ld de,06000h		;4b7f
 	jp descomprime		;4b82
-bloque7_abajo:		; Bloque 7: tres trozos seguidos a 0xE000, 0x16000 y 0x1E000 (las lineas 192-255 de las paginas 1, 2 y 3): la chica y sus caras; las letras, las cifras y los patrones de los fuegos; el nino y las piezas del tablero
+bloque7_abajo:		; Bloque 7: tres trozos seguidos a 0xE000, 0x16000 y 0x1E000 (las lineas 192-255 de las paginas 1, 2 y 3): la chica y sus caras; las letras, las cifras y los patrones de los fuegos; los tramos del mapa, la chica pequena y las piezas del tablero
 	call int_no		;4b85
 	ld a,006h		;4b88   ; A = 6: el bloque 7
 	call 0c009h		;4b8a
@@ -2024,8 +2025,9 @@ DATA_orden_cartel:
 	defb 000h,000h,0c0h,002h,084h,000h,042h,000h,008h,000h,010h,000h,000h,000h	; 4d99  ......B.......
 
 ; ----------------------------------------------------------------------
-; DATOS letras_cartel: Cada codigo ASCII (desde 0) a su letra de la fuente de
-;   la pagina 3 (0xFF: espacio)
+; DATOS letras_cartel: Cada codigo ASCII (desde 0) a su letra de la fuente
+;   (pagina 2, linea 192; 0xFF: espacio). La Z esta dibujada (letra 0x19) pero
+;   aqui va a 0xFF: un cartel con Z la dejaria en blanco (ninguno la lleva)
 ;   0x4da7..0x4e1d  (118 bytes)
 DATA_letras_cartel:
 	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 4da7  ................
@@ -3309,7 +3311,9 @@ agua_gira:		; Los patrones 24-27 del grifo (la linea 0xE6 = VRAM 0x7300) segun l
 ; ----------------------------------------------------------------------
 ; DATOS lineas_grifo: La linea de la reserva del bloque 8 (pagina 0) con los
 ;   patrones del grifo para cada direccion del agua: 0xDB arriba, 0xDA
-;   derecha, 0xDF abajo, 0xD9 izquierda
+;   derecha, 0xDF abajo, 0xD9 izquierda. FALLO: la linea 0xDF esta vacia en el
+;   disco: mientras el agua baja, la cabeza del agua no se ve (medido: giro 2
+;   y la VRAM 0x7300-0x737F a cero)
 ;   0x5a65..0x5a69  (4 bytes)
 DATA_lineas_grifo:
 	defb 0dbh,0dah,0dfh,0d9h	; 5a65
@@ -3668,7 +3672,7 @@ L_5D03:
 	jr nz,L_5D03		;5d0e
 	call fundido_negro		;5d10   ; fundido y la pantalla de la fase hecha
 	jp final_fase		;5d13
-obj_chico:		; Tipo 8: EL NINO DE ARRIBA A LA DERECHA (16 x 16 en X 0xF0, Y 8, dibujos de la linea 0x3D0): con la pareja entrando cambia de dibujo; al acabarse la partida salta y cae por la pantalla (m01:5D5A)
+obj_chica_peq:		; Tipo 8: LA CHICA PEQUENA DE ARRIBA A LA DERECHA (la de las banderas en pequeno: gorro rojo y trenzas rubias) (16 x 16 en X 0xF0, Y 8, dibujos de la linea 0x3D0): con la pareja entrando cambia de dibujo; al acabarse la partida salta y cae por la pantalla (m01:5D5A)
 	ld a,(ix+001h)		;5d16
 	and a			;5d19
 	jr nz,L_5D2E		;5d1a
@@ -3726,7 +3730,7 @@ L_5D8D:
 	ld a,(ix+001h)		;5d8d   ; estado 2: saltando
 	cp 002h		;5d90
 	jr nz,L_5DB8		;5d92
-	call chico_borra		;5d94   ; el salto: dibujos 4-7
+	call chica_peq_borra		;5d94   ; el salto: dibujos 4-7
 	call mueve		;5d97   ; sube frenando
 	ld a,020h		;5d9a   ; el dibujo segun lo que lleva (4-7)
 	sub (ix+009h)		;5d9c
@@ -3735,7 +3739,7 @@ L_5D8D:
 	rra			;5da1
 	and 003h		;5da2
 	add a,004h		;5da4
-	call chico_dibujo		;5da6
+	call chica_peq_dibujo		;5da6
 	ld a,(ix+009h)		;5da9   ; 32 cuadros
 	dec a			;5dac
 	ld (ix+009h),a		;5dad
@@ -3746,7 +3750,7 @@ L_5D8D:
 L_5DB8:
 	cp 003h		;5db8   ; cae: dibujos 7-10 al bajar; hasta la Y 0xA0
 	jr nz,L_5DF1		;5dba   ; chispas
-	call chico_borra		;5dbc   ; borra el borde
+	call chica_peq_borra		;5dbc   ; borra el borde
 	ld a,(ix+002h)		;5dbf   ; un punto mas abajo
 	inc a			;5dc2
 	ld (ix+002h),a		;5dc3   ; la Y
@@ -3755,12 +3759,12 @@ L_5DB8:
 	rra			;5dc8
 	and 003h		;5dc9
 	add a,007h		;5dcb   ; + 7
-	call chico_dibujo		;5dcd
+	call chica_peq_dibujo		;5dcd
 	ld a,(ix+002h)		;5dd0   ; hasta la Y 0xA0
 	sub 0a0h		;5dd3   ; 0xA0?
 	ret nz			;5dd5
 	ld a,00ch		;5dd6   ; abajo: el dibujo 0x0C
-	call chico_dibujo		;5dd8
+	call chica_peq_dibujo		;5dd8
 	ld a,090h		;5ddb   ; queda en la Y 0x90
 	ld (ix+002h),a		;5ddd   ; Y
 	ld a,002h		;5de0   ; la partida en el estado 2: GAME OVER
@@ -3784,7 +3788,7 @@ L_5DF1:
 	rra			;5e00
 	and 001h		;5e01
 	add a,00dh		;5e03
-chico_dibujo:		; El dibujo A del nino (16 x 16 de la pagina 3, linea 0x3D0, columna A x 16)
+chica_peq_dibujo:		; El dibujo A de la chica pequena (16 x 16 de la pagina 3, linea 0x3D0, columna A x 16)
 	ld l,(ix+004h)		;5e05
 	ld h,000h		;5e08
 	ld e,(ix+002h)		;5e0a
@@ -3810,8 +3814,8 @@ L_5E0F:
 	ld (0d41eh),a		;5e32   ; ARG
 	ld a,0d0h		;5e35   ; HMMM
 	jp orden_vdp		;5e37
-chico_borra:		; Borra el borde que deja al moverse (tres HMMV de una linea o dos columnas)
-	ld l,(ix+004h)		;5e3a   ; X e Y del nino
+chica_peq_borra:		; Borra el borde que deja al moverse (tres HMMV de una linea o dos columnas)
+	ld l,(ix+004h)		;5e3a   ; X e Y de la chica pequena
 	ld h,000h		;5e3d   ; la X
 	ld e,(ix+002h)		;5e3f   ; la Y
 	ld d,000h		;5e42
@@ -3857,7 +3861,7 @@ se_acabo:		; LA PARTIDA SE ACABA: estado 1, el objeto 0 al tipo 9, sin agua ni c
 	call sprites_no		;5ea8
 	ret			;5eab
 obj_game_over:		; Tipo 9: GAME OVER, la musica 0x0D y hasta 600 cuadros o un boton; records (m01:605B) y al titulo
-	ld a,(0c80ah)		;5eac   ; estado 1: espera a que el nino acabe de caer (m01:5DE0)
+	ld a,(0c80ah)		;5eac   ; estado 1: espera a que la chica pequena acabe de caer (m01:5DE0)
 	dec a			;5eaf
 	ret z			;5eb0
 	dec a			;5eb1
@@ -4753,7 +4757,7 @@ L_6504:
 	ld sp,0d800h		;651d
 	ld a,01fh		;6520   ; se ve la pagina 0
 	ld (0d4d2h),a		;6522
-	ld a,(0c80bh)		;6525   ; el nivel siguiente
+	ld a,(0c80bh)		;6525   ; el nivel siguiente, sin tope y en binario. FALLO: LEVEL se pinta como BCD (m01:6279): el nivel 10 (0x0A) sale con dos dibujos que no son cifras; y tras el 10 la tabla de m01:41D6 se acaba: el 11 lee codigo (velocidad 213, 150 tuberias por fase). Medido forzando 0xC80B
 	inc a			;6528
 	ld (0c80bh),a		;6529
 	jp fase_siguiente		;652c

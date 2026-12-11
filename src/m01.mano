@@ -16,7 +16,7 @@ C 0x405E bloque 4 a la pagina 1: el titulo
 C 0x4065 bloque 5 a la pagina 2: el mapa de Eurasia (la fase hecha y el final)
 C 0x406C bloque 6 a la pagina 3: la tabla de records
 C 0x4073 bloque 8 a 0x6000 de la pagina 0 (debajo de lo visible)
-C 0x4078 bloque 7 a las lineas 192-255 de las paginas 1-3: la chica, las letras, el nino, las piezas y los patrones de los fuegos (m01:4B85)
+C 0x4078 bloque 7 a las lineas 192-255 de las paginas 1-3: la chica, las letras, la chica pequena, las piezas y los patrones de los fuegos (m01:4B85)
 C 0x407B fundido a negro
 C 0x407E se ve la pagina 1 (el titulo)
 C 0x4083 la paleta del titulo (m01:4EAA)
@@ -32,7 +32,7 @@ L 0x40D4 fase  (desde m01:64D7) monta la fase 0xC80C y el bucle
 L 0x40D7 bucle  EL BUCLE DE LA PARTIDA: espera el cuadro, la pausa con STOP (m01:4E81), los 32 objetos y los sprites
 L 0x40F0 puntos_a_cero  Puntos, contador de piezas hasta la especial (20) y la cuenta de visitas a 0; la caja del marcador (m01:667F)
 L 0x4110 primera_fase  Fase 1 y el mapa sin tuberia (m01:65D1)
-L 0x4119 monta_fase  Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la pareja (0), la caja de la siguiente (1), el agua (2), el nino (3, tipo 8) y la chica de las banderas (5, tipo 0x0B); velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
+L 0x4119 monta_fase  Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la pareja (0), la caja de la siguiente (1), el agua (2), la chica pequena (3, tipo 8) y la chica de las banderas (5, tipo 0x0B); velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
 C 0x4146 0xC80C: la fase (1-9); cada una 4 bytes en m01:41B2
 C 0x4157 0xC80B: el nivel (1-10); 4 bytes cada uno en m01:41D6
 C 0x4166 la velocidad de caida: la de la fase mas la del nivel
@@ -40,7 +40,7 @@ C 0x416B las tuberias que hay que hacer en la fase (PIPES)
 C 0x4174 las salidas de los dos lados de la fase (16 bits, una por fila)
 C 0x41AE la musica de la fase: la 2 en la fase 1, la 3 en la 2...
 D 0x41B2 0x41D6 fases  Las 9 fases, 4 bytes: velocidad base, las salidas de la fase (16 bits: bit 15 la fila de arriba; m01:57C1) y 0
-D 0x41D6 0x41FE niveles  Los 10 niveles, 4 bytes: lo que se suma a la velocidad, las tuberias que pide cada fase y dos ceros
+D 0x41D6 0x41FE niveles  Los 10 niveles, 4 bytes: lo que se suma a la velocidad, las tuberias que pide cada fase y dos ceros. No hay nivel 11 (m01:6525 no pone tope): leeria el codigo de m01:41FE
 L 0x41FE tabla_records  LA TABLA DE RECORDS: puntos, nombres, fase-nivel y nombres de los cinco; elige el nivel de salida (1, 3, 5, 7) y espera 1200 cuadros
 C 0x420E los cinco puntos de 0xC81F (4 bytes BCD), en 0x30 + 16 por fila
 C 0x423A los nombres de 0xC833 (3 letras)
@@ -148,7 +148,7 @@ L 0x4B2C sin_uso_aviso  Nadie la llama: prog2:19AF con A = 3 y luego 2
 D 0x4B49 0x4B4B musica_en  0x8000: donde esta la musica (para m01:4A65)
 L 0x4B4B grafico_a_pagina  Lee el bloque A + 1 en 0x8000 (ram:C009) y lo descomprime (m01:4BAE) a la pagina D de la VRAM
 L 0x4B6D grafico_a_6000  Lee el bloque A + 1 y lo descomprime en 0x6000 de la VRAM (pagina 0, lineas 192-223: la reserva de los patrones de los sprites)
-L 0x4B85 bloque7_abajo  Bloque 7: tres trozos seguidos a 0xE000, 0x16000 y 0x1E000 (las lineas 192-255 de las paginas 1, 2 y 3): la chica y sus caras; las letras, las cifras y los patrones de los fuegos; el nino y las piezas del tablero
+L 0x4B85 bloque7_abajo  Bloque 7: tres trozos seguidos a 0xE000, 0x16000 y 0x1E000 (las lineas 192-255 de las paginas 1, 2 y 3): la chica y sus caras; las letras, las cifras y los patrones de los fuegos; los tramos del mapa, la chica pequena y las piezas del tablero
 L 0x4BAE descomprime  EL COMPRIMIDO DE LOS GRAFICOS: a la VRAM en DE desde HL; 0 acaba; con el bit 7, (n & 0x7F) veces el byte siguiente; si no, n bytes tal cual
 L 0x4BD1 lee_musica  El bloque 2 en 0x8000: la musica
 L 0x4BDD pon_sprite  El dibujo de sprites A (m01:4F2A) en (B = Y, C = X) al bufer de 0xC800: cada sprite (dy, dx, dibujo, color) hasta 0x80
@@ -162,7 +162,7 @@ L 0x4CD9 borra_cartel  Repone el fondo del centro del tablero (cinco HMMM desde 
 D 0x4CF8 0x4D43 ordenes_cartel  Las cinco ordenes HMMM de m01:4CD9
 L 0x4D43 cartel  Un cartel de 2 lineas de 10 letras (HL: m01:4E1D...) en el centro del tablero, con su fondo
 D 0x4D99 0x4DA7 orden_cartel  HMMM de una letra del cartel
-D 0x4DA7 0x4E1D letras_cartel  Cada codigo ASCII (desde 0) a su letra de la fuente de la pagina 3 (0xFF: espacio)
+D 0x4DA7 0x4E1D letras_cartel  Cada codigo ASCII (desde 0) a su letra de la fuente (pagina 2, linea 192; 0xFF: espacio). La Z esta dibujada (letra 0x19) pero aqui va a 0xFF: un cartel con Z la dejaria en blanco (ninguno la lleva)
 D 0x4E1D 0x4E31 txt_get_ready  "  GET        READY  "
 D 0x4E31 0x4E45 txt_coffee_break  " COFFEE       BREAK " (la pausa)
 D 0x4E45 0x4E59 txt_game_over  "  GAME        OVER  "
@@ -226,7 +226,7 @@ L 0x59B2 pinta_izquierda  La columna de la izquierda: las bocas de llegada (dibu
 D 0x59D7 0x59E6 orden_pausa  HMMM del tablero (m01:4E81)
 L 0x59E6 obj_agua  Tipo 6: EL AGUA: sale de la boca mas baja de la derecha y corre por las tuberias que encuentre (m01:5AA0) cada vez que cambia el tablero (0xC805); sin bocas, se acabo
 L 0x5A53 agua_gira  Los patrones 24-27 del grifo (la linea 0xE6 = VRAM 0x7300) segun la direccion: una linea de la reserva del bloque 8 (m01:5A65)
-D 0x5A65 0x5A69 lineas_grifo  La linea de la reserva del bloque 8 (pagina 0) con los patrones del grifo para cada direccion del agua: 0xDB arriba, 0xDA derecha, 0xDF abajo, 0xD9 izquierda
+D 0x5A65 0x5A69 lineas_grifo  La linea de la reserva del bloque 8 (pagina 0) con los patrones del grifo para cada direccion del agua: 0xDB arriba, 0xDA derecha, 0xDF abajo, 0xD9 izquierda. FALLO: la linea 0xDF esta vacia en el disco: mientras el agua baja, la cabeza del agua no se ve (medido: giro 2 y la VRAM 0x7300-0x737F a cero)
 L 0x5A69 copia_lineas  YMMM en la pagina 0: B lineas enteras de la A a la D. Con A >= 0xC0 y D >= 0xE0 cambia patrones de sprites: la tabla esta en 0x7000 (R6 = 0x0E, linea 0xE0) y la reserva del bloque 8 en 0x6000 (linea 0xC0); una linea son 4 patrones de 16 x 16
 L 0x5A85 xy_casilla  La X y la Y de la casilla A
 L 0x5AA0 agua_corre  El agua avanza por las piezas: la tabla de m01:5AED da el paso y la direccion nueva; cada casilla llena (bit 4) se pinta con el sonido 0x13; en la 0x0A (la salida) se hace la tuberia (m01:5B8F); si no hay paso, se vacia (m01:5B6D)
@@ -236,9 +236,9 @@ L 0x5B8F tuberia_hecha  LA TUBERIA LLEGA: la recorre desde la boca contando piez
 L 0x5C78 cae_todo  Sonido 0x15 y lo de encima cae hasta que no se mueve nada (parpadeo del marco en cada paso)
 L 0x5CC1 suma_tuberia  Puntos (m01:636B), una tuberia menos (0xC80D); si quedan, el agua otra vez; si no, STAGE CLEAR
 L 0x5CF7 fase_hecha  STAGE CLEAR: la chica (m01:5FC8) 420 cuadros y el dibujo de la fase (m01:6461)
-L 0x5D16 obj_chico  Tipo 8: EL NINO DE ARRIBA A LA DERECHA (16 x 16 en X 0xF0, Y 8, dibujos de la linea 0x3D0): con la pareja entrando cambia de dibujo; al acabarse la partida salta y cae por la pantalla (m01:5D5A)
-L 0x5E05 chico_dibujo  El dibujo A del nino (16 x 16 de la pagina 3, linea 0x3D0, columna A x 16)
-L 0x5E3A chico_borra  Borra el borde que deja al moverse (tres HMMV de una linea o dos columnas)
+L 0x5D16 obj_chica_peq  Tipo 8: LA CHICA PEQUENA DE ARRIBA A LA DERECHA (la de las banderas en pequeno: gorro rojo y trenzas rubias) (16 x 16 en X 0xF0, Y 8, dibujos de la linea 0x3D0): con la pareja entrando cambia de dibujo; al acabarse la partida salta y cae por la pantalla (m01:5D5A)
+L 0x5E05 chica_peq_dibujo  El dibujo A de la chica pequena (16 x 16 de la pagina 3, linea 0x3D0, columna A x 16)
+L 0x5E3A chica_peq_borra  Borra el borde que deja al moverse (tres HMMV de una linea o dos columnas)
 L 0x5E91 se_acabo  LA PARTIDA SE ACABA: estado 1, el objeto 0 al tipo 9, sin agua ni caja, 600 cuadros, sin sprites
 L 0x5EAC obj_game_over  Tipo 9: GAME OVER, la musica 0x0D y hasta 600 cuadros o un boton; records (m01:605B) y al titulo
 L 0x5EF1 visita  Al pasar los puntos de m01:5F2E sale el siguiente de los tres que cruzan la pantalla (uno por partida cada uno): su aviso y el objeto 0x0A
@@ -348,7 +348,7 @@ C 0x4122 sin baile
 C 0x4126 el objeto 0 (0xD000): la pareja nueva (tipo 1)
 C 0x412B el 1 (0xD020): la caja de la siguiente (tipo 7), con su primera pareja
 C 0x4137 el 2 (0xD040): el agua (tipo 6)
-C 0x413C el 3 (0xD060): el nino (tipo 8)
+C 0x413C el 3 (0xD060): la chica pequena (tipo 8)
 C 0x4141 el 5 (0xD0A0): la chica de las banderas (tipo 0x0B)
 C 0x4155 B: la velocidad de la fase
 C 0x4170 0xC812 = (D, E): las salidas de la fase
@@ -510,7 +510,7 @@ C 0x48BC abajo (bit 6): bit 1
 C 0x48C1 arriba (bit 5): bit 0
 C 0x48C6 izquierda (bit 4): bit 2
 C 0x48CB fila 6
-C 0x48D0 F1 (bit 5): bit 6
+C 0x48D0 F1 (bit 5): bit 6. Nadie lo mira: 0xD401, 0xD402 y 0xC804 se leen con las mascaras 0x0F, 0x30, 0x80, 0x02 y 0x0C; F1 solo entra en el azar de m01:4935, como las demas teclas
 C 0x48D6 SHIFT (bit 0): el boton 2, bit 5
 C 0x48DB fila 7
 C 0x48E0 STOP (bit 4): bit 7
@@ -833,7 +833,7 @@ C 0x5E91 la partida en el estado 1
 C 0x5E96 el objeto 0 pasa a GAME OVER (tipo 9)
 C 0x5E9B sin caja ni agua
 C 0x5EA2 600 cuadros (en IX+2, IX+3)
-C 0x5EAC estado 1: espera a que el nino acabe de caer (m01:5DE0)
+C 0x5EAC estado 1: espera a que la chica pequena acabe de caer (m01:5DE0)
 C 0x5EB4 estado 2: GAME OVER y la musica 0x0D
 C 0x5EC4 la cuenta atras
 C 0x5ED5 o un boton
@@ -931,7 +931,7 @@ C 0x64E8 el segundo empieza mas tarde (IX+6 = 1 y 0x18)
 C 0x64F8 el fondo
 C 0x64FB los sitios de los fuegos
 C 0x6501 480 cuadros
-C 0x6525 el nivel siguiente
+C 0x6525 el nivel siguiente, sin tope y en binario. FALLO: LEVEL se pinta como BCD (m01:6279): el nivel 10 (0x0A) sale con dos dibujos que no son cifras; y tras el 10 la tabla de m01:41D6 se acaba: el 11 lee codigo (velocidad 213, 150 tuberias por fase). Medido forzando 0xC80B
 C 0x6532 las A - 1 fases ya hechas
 C 0x6541 (0, 0): la fase siguiente
 C 0x65DC las 9 fases (A = 10)
@@ -1139,7 +1139,7 @@ C 0x5DA9 32 cuadros
 C 0x5DB1 estado 3: cae
 C 0x5DF4 cuenta cuadros
 C 0x5DFC 0x0D o 0x0E, alternando
-C 0x5E3A X e Y del nino
+C 0x5E3A X e Y de la chica pequena
 C 0x5E57 color 0
 C 0x5E5E HMMV
 C 0x5E6B HMMV

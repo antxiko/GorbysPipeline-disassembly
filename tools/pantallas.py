@@ -294,6 +294,40 @@ def mapa(fase, o=None, hasta=None):
             o.pon(2, o.lee(2) + 8)
     return o
 
+# ---------------------------------------------------------------------------------------------- las hojas
+def hojas():
+    """Lo que dejan los volcados, cada trozo con la paleta con la que se ve: {nombre: imagen}."""
+    from PIL import Image
+    out = {}
+    v, _ = G.vram(hasta=1)                # solo el bloque 9: los creditos
+    out["creditos"] = imagen(v, 0, 0x4F0A)
+    v, _ = G.vram()
+    out["titulo"] = imagen(v, 1, 0x4EAA)
+    out["mapa"] = imagen(v, 2, 0x4ECA)
+    out["partida_fondo"] = imagen(v, 0, 0x4EEA)
+    out["records_fondo"] = imagen(v, 3, 0x4EEA)
+    abajo = lambda p, pal, a, b: G.imagen(v, p, G.paleta_m01(pal), 256).crop((0, a, 256, b))
+    out["bloque7_chica"] = abajo(1, 0x4EEA, 192, 256)
+    out["bloque7_letras"] = abajo(2, 0x4EEA, 192, 224)
+    out["bloque7_mapa_limpio"] = abajo(2, 0x4ECA, 240, 256)
+    out["bloque7_tramos"] = abajo(3, 0x4ECA, 192, 208)
+    out["bloque7_chica_pequena"] = abajo(3, 0x4EEA, 208, 224)
+    out["bloque7_casillas"] = abajo(3, 0x4EEA, 224, 256)
+    return out
+
+
+def casillas():
+    """Las casillas del tablero (m01:58F5): 12 x 12 de la pagina 3, linea 0x3E0 (sin agua) y 0x3F0 (con agua),
+    columna pieza x 16; 0 vacia, 1-4 codos, 5-6 rectos, 7 bloque, 8 pared, 9 boca, 0x0A boca con agua."""
+    from PIL import Image
+    v, _ = G.vram()
+    p = G.imagen(v, 3, G.paleta_m01(0x4EEA), 256)
+    im = Image.new("RGB", (11 * 14, 2 * 14), (24, 24, 32))
+    for fila, y in enumerate((224, 240)):
+        for k in range(11):
+            im.paste(p.crop((16 * k, y, 16 * k + 12, y + 12)), (14 * k + 1, 14 * fila + 1))
+    return im
+
 
 if __name__ == "__main__":
     o = tabla_records()
@@ -302,4 +336,7 @@ if __name__ == "__main__":
     guarda(imagen(o.vram, 0, 0x4EEA), "get_ready")
     for f in range(1, 10):
         guarda(imagen(mapa(f).vram, 2, 0x4ECA), "mapa_%d" % f)
-    print("records, get_ready, mapa_1-9")
+    for n, im in hojas().items():
+        guarda(im, n)
+    guarda(casillas(), "casillas")
+    print("records, get_ready, mapa_1-9, hojas, casillas")

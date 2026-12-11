@@ -559,9 +559,9 @@ DATA_sprites_pag2_rle:
 ; ----------------------------------------------------------------------
 ; DATOS sprites_pag3_rle: RLE (m01:4B85) a la VRAM 0x1E000, 8192 bytes: los 40
 ;   tramos del mapa con la tuberia negra (192-207, paleta m01:4ECA, m01:6487),
-;   los cuadros del nino de arriba a la derecha y sus destellos (208-223,
-;   m01:5E05) y las casillas del tablero (224-235 vacias, 240-251 con agua,
-;   m01:58F5) (pagina 3)
+;   los cuadros de la chica pequena de arriba a la derecha y sus destellos
+;   (208-223, m01:5E05) y las casillas del tablero (224-235 vacias, 240-251
+;   con agua, m01:58F5) (pagina 3)
 ;   0xa0c5..0xb15a  (4245 bytes)
 DATA_sprites_pag3_rle:
 	defb 008h,099h,099h,014h,025h,065h,024h,019h,099h,083h,088h,001h,087h,084h,088h,00fh	; a0c5  ....%e$.........
