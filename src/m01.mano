@@ -1257,3 +1257,727 @@ C 0x6988 toca?
 C 0x6992 se acabo el margen?
 C 0x6998 aun se mueve
 C 0x699B su dibujo
+C 0x4119 la caja de la pareja siguiente, vacia
+C 0x412D (el objeto 1)
+C 0x4130 su primera pareja
+C 0x4139 (el objeto 2)
+C 0x413E (el objeto 3)
+C 0x4143 (el objeto 5)
+C 0x4149 (fase - 1) x 4
+C 0x414E en la tabla de fases
+C 0x4156 HL <-> DE: DE apunta a la fase
+C 0x415A (nivel - 1) x 4
+C 0x4160 A = la velocidad de la fase
+C 0x4161 en la tabla de niveles
+C 0x4165 + la del nivel
+C 0x4169 el byte siguiente del nivel
+C 0x416E vuelve a la fase
+C 0x416F sus dos bytes de bocas (alto primero)
+C 0x417A el tablero pintado
+C 0x417D las bocas de la derecha
+C 0x4180 y las de la izquierda
+C 0x4193 LEVEL
+C 0x4196 PIPES
+C 0x4199 SCORE
+C 0x41A4 un segundo
+C 0x41AD + 1: la musica 2-10 (una por fase)
+C 0x480A al lado
+C 0x480E los bits 4-6
+C 0x4817 el segundo byte del color
+C 0x481E el azul de destino
+C 0x4824 el rojo de destino
+C 0x482E el verde de destino
+C 0x4835 el rojo mas lejos que el verde?
+C 0x4838 que el azul?
+C 0x483B ya esta: nada
+C 0x483E sube el rojo
+C 0x484B sube el azul
+C 0x4851 con el azul
+C 0x4853 al color
+C 0x4858 el verde
+C 0x485A el color siguiente
+C 0x58F9 x 16
+C 0x58FE H = 0: pagina 0... de la pagina 3 por el byte alto de SY
+C 0x590B SY = 0x3E0 + estado
+C 0x5912 columna x 12
+C 0x591E la fila
+C 0x5927 + 8
+C 0x5935 NX = NY = 12
+C 0x5938 sin argumento
+C 0x5941 sin esperar a la cola: espera y lanza
+C 0x68A3 un punto mas abajo
+C 0x68A9 (la casilla a borrar)
+C 0x68AD de pie: la de abajo es la de la mitad baja (+16)
+C 0x68B8 a cero
+C 0x68BA y pintada vacia
+C 0x68BD la otra
+C 0x68C7 tumbada: la de al lado (+1 o -1)
+C 0x68CE a cero
+C 0x68D0 pintada
+C 0x68D3 una fila menos
+C 0x68E2 el agua a buscar de nuevo (su estado a 0)
+C 0x5BAB la casilla del camino
+C 0x5BB1 su pieza - 1
+C 0x5BB7 x 4 + la direccion
+C 0x5BBE 2 bytes
+C 0x5BC2 el paso
+C 0x5BC9 la direccion nueva
+C 0x5BED C = la direccion de llegada
+C 0x5BF2 la casilla mas baja hasta ahora?
+C 0x5BF9 esta es mas baja
+C 0x5AA7 en el tablero
+C 0x5AB2 x 4
+C 0x5AB6 + la direccion
+C 0x5ABF 2 bytes por entrada
+C 0x5AD4 la casilla de antes
+C 0x5AE9 sigue mientras pueda
+C 0x4254 cinco filas
+C 0x4257 la orden de las cifras
+C 0x4264 la columna 0x30, la fila L
+C 0x4269 el nivel
+C 0x426D la fase
+C 0x4270 en la columna 0xB8
+C 0x4278 una cifra
+C 0x427E la fila siguiente
+C 0x4282 el siguiente record
+C 0x5EF7 x 4
+C 0x5F01 en m01:5F2E
+C 0x5F02 C = los puntos que pide
+C 0x5F10 B = la velocidad
+C 0x5F12 C = el dibujo
+C 0x5F16 2 lineas
+C 0x5F21 su estado a 0
+C 0x5F25 IX+8
+C 0x5F29 IX+0B
+C 0x69EE la pieza 7
+C 0x69FB y arriba
+C 0x6A0F por encima de la fila 2: se sale
+C 0x6A11 (B bit 0)
+C 0x6A16 una fila arriba
+C 0x6A1B (B bit 1)
+C 0x6A1D alguno de los dos se salio: se acabo
+C 0x6A36 otra fila
+C 0x46A0 RG0SAV
+C 0x46A3 valor y registro
+C 0x46AB RG1SAV
+C 0x46AE valor y registro
+C 0x46BB RG8SAV
+C 0x46BE valor y registro
+C 0x46C9 RG9SAV
+C 0x46CC valor y registro
+C 0x46D5 cuantos bytes
+C 0x46D7 los pares (valor, registro)
+C 0x53F8 2 bytes por giro
+C 0x53FD la de la primera
+C 0x5402 desde la casilla de la pieza
+C 0x5406 C si no es 0
+C 0x540B la de la segunda
+C 0x5411 C si no es 0
+C 0x5507 la segunda sola (1)
+C 0x5509 C: solo la primera toca... (A < 2: m01:5549)
+C 0x550B 2: solo la segunda... (m01:5571)
+C 0x5511 la primera girada
+C 0x5517 al tablero
+C 0x5518 y pintada
+C 0x552D la segunda girada
+C 0x5533 al tablero
+C 0x5534 y pintada
+C 0x464D HMMC
+C 0x4659 espera al VDP
+C 0x466F el puerto 3
+C 0x4676 los bytes que quedan
+C 0x467F por 8
+C 0x4681 el primero de cada grupo (se entra por el segundo)
+C 0x52B6 con alguien cruzando no se mueve, solo se pinta
+C 0x52C4 aun no
+C 0x52C7 tipo siguiente (2)
+C 0x5E3D la X
+C 0x5E3F la Y
+C 0x5E44 DX
+C 0x5E48 DY
+C 0x5E51 1 de alto
+C 0x5E5B el argumento 0
+C 0x5E66 15 mas abajo
+C 0x5E73 vuelve a su Y
+C 0x5E7B 14 a la derecha
+C 0x5E86 14 de alto
+C 0x66AD ya en marcha: entra
+C 0x66C2 (la X)
+C 0x66D3 IX+1 = 0x32 (en marcha)
+C 0x66EB IX+0x21 (el objeto siguiente) a 0
+C 0x67C5 ya en marcha: entra
+C 0x67EB IX+1 = 0x34 (en marcha)
+C 0x6803 IX+0x21 a 0
+C 0x68F0 ya en marcha: entra
+C 0x6915 IX+1 = 0x30 (en marcha)
+C 0x692D IX+0x21 a 0
+C 0x5DBC borra el borde
+C 0x5DBF un punto mas abajo
+C 0x5DC6 el dibujo segun la Y: 7-10
+C 0x5DD0 hasta la Y 0xA0
+C 0x5DDB queda en la Y 0x90
+C 0x5DE5 estado siguiente: las chispas
+C 0x6487 DX
+C 0x648B C = X
+C 0x648E DY
+C 0x6492 (0, 0)?
+C 0x64AB el dibujo siguiente: 8 a la derecha
+C 0x64B2 la fila siguiente de dibujos
+C 0x461D sin interrupciones
+C 0x4624 a R17
+C 0x4629 los parametros
+C 0x5574 la primera
+C 0x557A al tablero
+C 0x557B pintada
+C 0x5583 tipo siguiente (4)
+C 0x5598 2 bytes por giro
+C 0x559A la Y
+C 0x55A2 la X
+C 0x420B la fila 0x30, columna 0
+C 0x4214 a los parametros
+C 0x4228 B
+C 0x422A 16 lineas mas abajo
+C 0x422D 4 bytes por record
+C 0x4809 el azul (bits 0-2)
+C 0x480B a D'
+C 0x480F (bits 4-6 abajo)
+C 0x4812 el rojo
+C 0x4814 a B'
+C 0x4818 (DE vuelve al primero)
+C 0x4819 el verde
+C 0x481B a C'
+C 0x4820 menos el de ahora
+C 0x4821 a L'
+C 0x4828 el rojo de destino
+C 0x482A menos el de ahora
+C 0x482B a E'
+C 0x482F HL al color siguiente de destino
+C 0x4830 el verde de destino
+C 0x4832 menos el de ahora
+C 0x4833 a H'
+C 0x4836 si no, el verde
+C 0x4839 si no, el azul
+C 0x483C todo igual
+C 0x58F5 (L: la casilla)
+C 0x58FB columna de la pieza x 16
+C 0x58FD SX = pieza x 16
+C 0x5901 SX
+C 0x5906 + 0xE0
+C 0x5909 de la pagina 3 (0x300)
+C 0x590E C = la casilla
+C 0x5910 la columna
+C 0x5915 + 0x64
+C 0x591A DX
+C 0x591F la fila
+C 0x5924 x 12
+C 0x592C DY
+C 0x5932 NX
+C 0x5939 ARG = 0
+C 0x593E la orden en su sitio
+C 0x5944 los 15 parametros
+C 0x5305 B = el paso
+C 0x530B tipo x 4 (0-0x1C)
+C 0x530F el paso, en los 4 bits de abajo
+C 0x5313 (los tipos 4 y mas)
+C 0x531A X
+C 0x531D al bufer
+C 0x5322 el paso x 2
+C 0x532A dy
+C 0x532E Y
+C 0x5330 dx
+C 0x5334 X
+C 0x533A tipo x 4
+C 0x533E 4 bits
+C 0x5342 los tipos 4 y mas
+C 0x5346 al bufer
+C 0x5BAE en el tablero
+C 0x5BB2 (pieza - 1) x 4
+C 0x5BB6 + la direccion
+C 0x5BB8 la entrada de la tabla
+C 0x5BBF de m01:5AED
+C 0x5BC1 HL = la casilla, DE = la entrada
+C 0x5BC3 la casilla siguiente
+C 0x5BCB la direccion de salida
+C 0x5BD5 entrada x 4
+C 0x5BD8 + salida
+C 0x5BDF llega por abajo y sale por arriba, o al reves... (0x0F, 0x0E, 0x03)
+C 0x5BE1 otra
+C 0x5BE5 otra
+C 0x5BE9 otro tramo: sin marcar
+C 0x5AA0 lo mira ahora
+C 0x5AA9 que hay
+C 0x5AAB nada: espera
+C 0x5AB3 x 4
+C 0x5AB9 la entrada
+C 0x5AC0 de m01:5AED
+C 0x5AC2 0: no pasa
+C 0x5AC9 + el paso
+C 0x5ACC la casilla siguiente
+C 0x5AD1 la direccion nueva
+C 0x5AD5 la casilla de antes
+C 0x5AD9 con agua
+C 0x5ADC pintada
+C 0x5AE1 el sonido 0x13
+C 0x5AE6 6 cuadros
+C 0x5AEA la siguiente
+C 0x4000 sin interrupciones
+C 0x4004 0xFD9A-0xFD9B
+C 0x400A 0xFD9C-0xFD9D
+C 0x400D la pila
+C 0x4012 0xD406 = 1
+C 0x4018 4 KB
+C 0x401E a cero
+C 0x4025 a la tabla
+C 0x4028 60 bytes
+C 0x4032 R2
+C 0x4038 nada pulsado
+C 0x403D 0xD40D = 2
+C 0x4040 0xD406 = 1
+C 0x4047 a la pagina 0
+C 0x4060 a la pagina 1
+C 0x4067 a la pagina 2
+C 0x406E a la pagina 3
+C 0x4080 R2
+C 0x408B a la pagina 0
+C 0x4098 0xD40C = 1
+C 0x5261 ya entrando?
+C 0x5265 si: sigue entrando
+C 0x526A la casilla de entrada
+C 0x526C ocupada: se acabo
+C 0x5272 la primera
+C 0x5276 especial: su tipo
+C 0x5278 la segunda
+C 0x5280 Y
+C 0x5283 X
+C 0x5289 fraccion de la Y
+C 0x528C el giro
+C 0x528F el paso del giro
+C 0x5293 en marcha
+C 0x5298 IX+8
+C 0x529D IX+6
+C 0x52A2 IX+7
+C 0x52A7 IX+9
+C 0x52AC el sonido 0x17
+C 0x52B0 el objeto 1 (la caja) a 0: saca la siguiente
+C 0x689D abajo del todo?
+C 0x68A2 un punto
+C 0x68AE (bit 1 del giro: la mitad de abajo)
+C 0x68B6 + 16 si hace falta
+C 0x68B9 a cero
+C 0x68BE el giro
+C 0x68C4 de pie: ya esta
+C 0x68C8 tumbada: la de al lado (2 - giro: +1 o -1)
+C 0x68CD esa
+C 0x68CF a cero
+C 0x68D6 una menos
+C 0x68DA aun quedan
+C 0x6222 la letra
+C 0x6223 la siguiente
+C 0x6228 x 8
+C 0x622F HMMM
+C 0x6237 8 mas
+C 0x623C las tres
+C 0x6241 el contador
+C 0x6245 16 cuadros si, 16 no
+C 0x624B la letra x 8
+C 0x624E + 0xA0
+C 0x6250 DX
+C 0x6255 el color
+C 0x625A HMMV
+C 0x4123 0xC815 = 0
+C 0x4128 tipo 1
+C 0x4134 saca la primera
+C 0x414A x 4
+C 0x4151 la tabla de fases
+C 0x415B x 4
+C 0x4164 en la tabla de niveles
+C 0x416A las tuberias
+C 0x4171 el byte bajo
+C 0x4173 HL = las bocas
+C 0x4184 la luz apagada
+C 0x418D el cartel
+C 0x419F fundido
+C 0x4255 (DE: los records)
+C 0x425A a los parametros
+C 0x4260 los 14 bytes
+C 0x4267 guarda DE y HL
+C 0x426E DE
+C 0x426F al byte de la fase
+C 0x4274 DX
+C 0x4277 la fase
+C 0x427B recupera
+C 0x427F 16 lineas
+C 0x4281 la fila
+C 0x4283 los cinco
+C 0x4288 cinco
+C 0x428A columna 0x30
+C 0x53F1 DE = la casilla de la primera
+C 0x53F5 el giro
+C 0x53FC en la tabla
+C 0x53FE B = 0
+C 0x5400 el de la segunda
+C 0x5403 HL = DE
+C 0x5404 la casilla de debajo
+C 0x5408 a B
+C 0x540C 0
+C 0x540E la casilla
+C 0x540F lo que hay
+C 0x5410 B
+C 0x5413 con el anterior
+C 0x5416 dos bits
+C 0x5418 IX+0A
+C 0x5EF6 ya los tres
+C 0x5EF8 x 4
+C 0x5EFE la tabla
+C 0x5F03 al dibujo
+C 0x5F07 cien mil o mas
+C 0x5F0C los millares
+C 0x5F0D aun no
+C 0x5F0F la velocidad
+C 0x5F11 el dibujo
+C 0x5F18 YMMM
+C 0x5F1E (0xD080)
+C 0x5F22 0xD081: su estado
+C 0x5F26 0xD088
+C 0x5F2A 0xD08B
+C 0x444E R15 = 0 (a S#0)
+C 0x4450 (R15)
+C 0x4454 la pagina
+C 0x4457 al R2
+C 0x4460 0xD404 + 1
+C 0x4461 0xD405 + 1
+C 0x4468 el bit 2 al 3
+C 0x446D 0xF7 o 0xFF
+C 0x446F al R5
+C 0x4478 los sprites
+C 0x447C si hay
+C 0x447F la musica
+C 0x4483 si suena
+C 0x4486 desapila y vuelve
+C 0x4650 ARG = 0
+C 0x4655 el siguiente
+C 0x4656 el color: el primer byte
+C 0x465C DE = los datos
+C 0x4660 HL = los datos
+C 0x4661 el puerto de registros
+C 0x4666 R17 = 44 (0xAC: sin autoincremento)
+C 0x466E el puerto 3
+C 0x4673 / 8
+C 0x636E piezas - 1
+C 0x636F x 10
+C 0x6375 a BCD
+C 0x6378 sumado
+C 0x637E E = las casillas
+C 0x6381 x las piezas
+C 0x6387 a BCD
+C 0x638A sumado
+C 0x6390 E = los bloques
+C 0x6393 x las piezas
+C 0x6399 DE = el resultado
+C 0x639A x 5
+C 0x639F a BCD
+C 0x63A2 sumado
+C 0x66F5 IX+9 (sin efecto)
+C 0x66FC su X
+C 0x66FF la Y igual?
+C 0x6703 no: acaba
+C 0x6706 la X igual?
+C 0x670A no: acaba
+C 0x6711 tipo 0x16
+C 0x6716 1 linea
+C 0x6718 a la linea 0xE7
+C 0x6720 IX+0C: la mitad izquierda
+C 0x6723 IX+0D: la derecha
+C 0x6728 el sonido 0x13
+C 0x67CB lo que hay
+C 0x67D2 suena
+C 0x67D7 Y = 12
+C 0x67DC X = 0xE8
+C 0x67E0 fraccion
+C 0x67E3 giro 0
+C 0x67F4 sube a 0xE4
+C 0x67F9 a la izquierda
+C 0x67FE 60 cuadros
+C 0x6804 el objeto siguiente a 0
+C 0x4A27 el subslot a los bits 2-3
+C 0x4A2C B = el slot de la pila
+C 0x4A2E HL = el sitio de la pila
+C 0x4A33 EXTBIO
+C 0x4A39 HL distinto: escribio
+C 0x4A3B quita lo apilado
+C 0x4A3F H.KEYI
+C 0x4A43 H.TIMI
+C 0x4A46 C: no hay
+C 0x5698 una menos
+C 0x569C cero?
+C 0x56A3 0-127
+C 0x56A8 la tabla de parejas
+C 0x56AC la pareja
+C 0x56AE la segunda (nibble bajo)
+C 0x56B4 la primera (nibble alto)
+C 0x56C9 + 2
+C 0x56CD la cuenta otra vez
+C 0x56D2 IX+0C = 0xFF
+C 0x56D8 IX+0D = cual
+C 0x56E0 1 linea
+C 0x56E2 a la 0xE7
+C 0x56EB la siguiente (0-2)
+C 0x56F1 vuelve a la 0
+C 0x6069 el primer byte del record
+C 0x606D el record
+C 0x6074 el segundo
+C 0x607F el tercero
+C 0x608A el cuarto
+C 0x609E 5 - B: el puesto (0-4)
+C 0x60A2 el ultimo: no baja nadie
+C 0x60A6 desde el cuarto record hacia abajo
+C 0x60AC B x 4 bytes
+C 0x60B2 bajan
+C 0x60B8 los nombres
+C 0x60BB B x 3 bytes
+C 0x60C1 bajan
+C 0x66AC ya en marcha?
+C 0x66B3 la entrada
+C 0x66BA suena
+C 0x66BF Y = 12
+C 0x66C4 X = 0xE8
+C 0x66C8 fraccion
+C 0x66CB giro 0
+C 0x66DC sube a 0xE4
+C 0x66E1 a la izquierda
+C 0x66E6 60 cuadros
+C 0x68EF ya en marcha?
+C 0x68F5 la entrada
+C 0x68FC suena
+C 0x6901 Y = 12
+C 0x6906 X = 0xE8
+C 0x690A fraccion
+C 0x690D giro 0
+C 0x6920 sube a 0xE4
+C 0x6925 a la izquierda
+C 0x692A 60 cuadros
+C 0x69F0 la siguiente
+C 0x69F1 diez
+C 0x69F5 abajo a los lados
+C 0x69FE arriba a los lados
+C 0x6A0A una fila arriba
+C 0x6A0C guardada
+C 0x6A1E alguno?
+C 0x6A22 todo pintado otra vez
+C 0x6A35 (la cuenta de filas)
+C 0x461D (C: el puerto de registros)
+C 0x4620 R17 = 32
+C 0x4626 interrupciones otra vez
+C 0x4628 C + 2
+C 0x462E R33-R46
+C 0x539C nada
+C 0x539F derecha
+C 0x53A5 DE = la casilla
+C 0x53A6 el giro
+C 0x53AC la tabla de la izquierda (m01:53EA)
+C 0x53B1 la casilla a mirar
+C 0x53B3 lo que hay
+C 0x53B5 ocupada
+C 0x53BB X
+C 0x53C0 suena
+C 0x53C7 DE = la casilla
+C 0x53C8 el giro
+C 0x53CE la tabla de la derecha (m01:53E6)
+C 0x53D3 la casilla a mirar
+C 0x53D5 lo que hay
+C 0x53D7 ocupada
+C 0x53DD X
+C 0x53E2 suena
+C 0x5FDC un cuadro menos
+C 0x5FE1 quedan cuadros
+C 0x5FE7 los cuadros del paso
+C 0x5FE9 el siguiente
+C 0x5FEC con el brazo
+C 0x5FEF guardado
+C 0x5FF3 el brazo de antes (bit 7)
+C 0x5FF6 0 o 15
+C 0x5FFD desde m01:6022 (o 6013)
+C 0x6001 HMMM
+C 0x49DF bit 0
+C 0x49E2 sin BIOS extendida: no hay
+C 0x49E9 los dos ganchos
+C 0x49EC ret
+C 0x49F2 guarda y deja sitio
+C 0x49F8 la pila
+C 0x49FB los bits 14-15
+C 0x49FF la pagina
+C 0x4A01 RSLREG
+C 0x536F nada
+C 0x5373 DE = la casilla
+C 0x5374 el giro
+C 0x537A la tabla (m01:5393)
+C 0x537F la casilla a mirar
+C 0x5382 ocupada?
+C 0x5387 + 1
+C 0x538A el giro
+C 0x538F suena
+C 0x554C DE = la casilla
+C 0x554D el giro
+C 0x5552 la tabla
+C 0x5558 al lado
+C 0x555A la segunda
+C 0x5560 al tablero
+C 0x5561 pintada
+C 0x5564 el agua mira
+C 0x556C tipo + 1
+C 0x5797 la pareja entrando
+C 0x579A una especial entrando
+C 0x579D otra
+C 0x57A0 otra
+C 0x57A6 0xFF?
+C 0x57AD cual especial
+C 0x57B0 la tabla
+C 0x57B5 en la caja
+C 0x5D5D ya saltando
+C 0x5D63 suena
+C 0x5D68 Y = 8
+C 0x5D6D X = 0xF0
+C 0x5D71 fraccion
+C 0x5D76 estado 2
+C 0x5D7B frena
+C 0x5D80 sube
+C 0x5D85 a la izquierda
+C 0x5D8A 32 cuadros
+C 0x60FA 5 - B: el puesto
+C 0x60FE el ultimo: nadie baja
+C 0x6105 hacia abajo
+C 0x6108 B x 2
+C 0x610D bajan
+C 0x6113 los nombres
+C 0x6116 B x 3
+C 0x611C bajan
+C 0x6488 DX
+C 0x648C la Y
+C 0x6491 la siguiente
+C 0x6499 HMMM
+C 0x649E suena
+C 0x64A3 20 cuadros
+C 0x64AD SX
+C 0x64B5 SY + 8
+C 0x420F guarda
+C 0x4217 14 bytes
+C 0x4221 guarda
+C 0x4226 recupera
+C 0x422C la fila
+C 0x422E el record siguiente
+C 0x4231 cinco
+C 0x4236 cinco
+C 0x4238 la fila 0x30
+C 0x45D2 el puerto de la BIOS
+C 0x45D6 + 1: registros
+C 0x45D8 bits 14-15
+C 0x45E0 con el bit 16
+C 0x45E6 R14
+C 0x45E8 los 8 de abajo
+C 0x45ED los 6 del medio
+C 0x4699 el puerto
+C 0x46A5 R0
+C 0x46B0 R1
+C 0x46C0 R8
+C 0x46CE R9
+C 0x46D9 interrupciones
+C 0x4C3D (16 veces)
+C 0x4C5A todos
+C 0x4C63 B = lo nuevo
+C 0x4C66 D = los botones
+C 0x4C68 izquierda o derecha nuevas
+C 0x4C6F C = lo pulsado
+C 0x4C70 mantenidas
+C 0x4C77 cuenta
+C 0x4C7D 3 cuadros
+C 0x4C82 vale otra vez
+C 0x4D54 guarda
+C 0x4D5C su letra
+C 0x4D5D espacio
+C 0x4D62 x 8
+C 0x4D67 SX
+C 0x4D6B (la fila)
+C 0x4D6E + 0x2C0
+C 0x4D70 SY
+C 0x4D75 HMMM
+C 0x5510 guarda la casilla
+C 0x5514 (girada)
+C 0x551D el agua mira
+C 0x5523 al lado segun el giro
+C 0x552A la casilla de la primera
+C 0x552B + el desplazamiento
+C 0x5530 (girada)
+C 0x553D estado 0
+C 0x5541 tipo 1
+C 0x5DBA chispas
+C 0x5DC3 la Y
+C 0x5DC7 / 8
+C 0x5DCB + 7
+C 0x5DD3 0xA0?
+C 0x5DDD Y
+C 0x5DE2 GAME OVER
+C 0x5DE9 el estado
+C 0x5DEE suena
+C 0x5E12 HL = la Y
+C 0x5E13 DY
+C 0x5E19 SY = 0x3D0
+C 0x5E1C x 16
+C 0x5E25 SX
+C 0x5E2B NX
+C 0x5E2E NY
+C 0x5E32 ARG
+C 0x676C (B se pisa)
+C 0x6771 la mitad derecha
+C 0x6776 la izquierda en su sitio?
+C 0x677C la derecha en su sitio?
+C 0x6785 el bufer desde el principio
+C 0x6788 sin sprites
+C 0x678E la fila
+C 0x6792 D = las borradas
+C 0x6853 tipo + 1
+C 0x6860 IX+6: los pasos
+C 0x6869 la Y
+C 0x686E una casilla abajo
+C 0x6872 giro 0
+C 0x43AD a los parametros
+C 0x43B5 la marca
+C 0x43BE los sitios
+C 0x43C3 DX
+C 0x43C8 DY
+C 0x484D (a los bits 4-6)
+C 0x4851 + el azul
+C 0x4859 el siguiente
+C 0x4860 la paleta nueva
+C 0x4863 la espera
+C 0x495B en 0x4018
+C 0x4960 8 bytes
+C 0x4964 NC: esta
+C 0x496B en 0x401C
+C 0x4979 1
+C 0x497E NZ
+C 0x4B4D sin interrupcion
+C 0x4B55 interrupcion
+C 0x4B5C 0xD4D7
+C 0x4B5F desde 0x8000
+C 0x4B67 DE = la direccion en la VRAM
+C 0x4BF4 Y
+C 0x4BF9 X
+C 0x4BFD el dibujo
+C 0x4C01 el color
+C 0x5A23 si cambio, corre
+C 0x5A29 en su X, Y
+C 0x5A39 (IX+9)
+C 0x5A48 0x21-0x27
+C 0x5A4A en su sitio
+C 0x618C espacio o SHIFT
+C 0x6199 la letra
+C 0x61A0 suena
+C 0x61A7 la siguiente
+C 0x61C4 6: ninguno
+C 0x61C9 x 3
+C 0x61CE los nombres de los puntos
+C 0x61D2 las tres letras
+C 0x61E3 6: ninguno
+C 0x61E8 x 3
+C 0x61ED los nombres de nivel-fase
+C 0x61F1 las tres letras
