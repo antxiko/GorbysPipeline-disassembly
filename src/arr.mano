@@ -1,0 +1,27 @@
+
+B 0xC000 =====  El sector de arranque (sector 0, en 0xC000)  =====
+B 0xC000 El MSX-DOS lo lee en 0xC000 y llama a 0xC01E (con carry si no hay que arrancar). Escribe "Loading PIPELINE"
+B 0xC000 y lee los 31 sectores del programa (desde el 0x580 = 1408) a 0x0100, y salta alli. No hay ficheros: el
+B 0xC000 directorio esta vacio y todo se lee por sectores. Es el arranque de Puyo Puyo byte a byte salvo la etiqueta.
+D 0xC000 0xC01E bpb  El salto (EB FE 90), la etiqueta "PIPELINE" (nadie mas la lee) y los datos del disco: 512 bytes por sector, 2 por cluster, 1 reservado, 2 FAT, 0x70 entradas, 0x5A0 sectores (720 KB), 0xF9, 3 sectores por FAT, 9 por pista, 2 caras
+L 0xC01E arranque  "Loading PIPELINE" (BDOS 9) y el programa a 0x0100 (BDOS 0x1A y 0x2F)
+C 0xC01E con carry, el DOS no quiere que se arranque aun
+C 0xC01F A = 0
+C 0xC020 0xC0FF = 0
+C 0xC023 la etiqueta "PIPELINE"
+C 0xC026 al letrero, detras de "Loading "
+C 0xC029 8 letras
+C 0xC02C copiadas
+C 0xC02E el letrero
+C 0xC031 BDOS 9: escribir hasta el '$'
+C 0xC033 por la entrada del DOS
+C 0xC036 BDOS 0x1A: la direccion de la transferencia
+C 0xC038 0x0100
+C 0xC03B hecho
+C 0xC03E desde el sector 0x580 (1408)
+C 0xC041 H = 0x1F sectores, L = 0: la unidad A
+C 0xC044 BDOS 0x2F: leer sectores
+C 0xC046 leidos
+C 0xC049 al programa
+D 0xC04C 0xC05F letrero  "Loading " y 8 huecos que se llenan con la etiqueta, CR, LF y '$'
+D 0xC05F 0xC200 ceros_arranque  Ceros hasta el final del sector

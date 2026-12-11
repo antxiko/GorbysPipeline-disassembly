@@ -1,0 +1,4 @@
+B 0x8000 =====  Bloque 9 (sectores 288-319): leido en 0x8000 por prog:0478 y descomprimido a la VRAM con m01:4BAE  =====
+B 0x8000 El comprimido: un byte n; 0 acaba; con el bit 7, (n & 0x7F) veces el byte que sigue; si no, los n bytes que siguen tal cual. tools/graficos.py lo descomprime y lo dibuja
+D 0x8000 0x88B2 grafico_09_rle  RLE (m01:4045) a la VRAM 0x00000, 24576 bytes: los creditos (pagina 0, 192 lineas): (C)1991, Tokuma Shoten Intermedia, COMPILE y GAME IDEA MASATO WAKABAYASHI; paleta m01:4F0A
+D 0x88B2 0x8A00 relleno_09  Ceros hasta el final del sector: aqui acaba lo que se grabo

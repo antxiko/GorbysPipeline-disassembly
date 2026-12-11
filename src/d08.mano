@@ -1,0 +1,4 @@
+B 0x8000 =====  Bloque 8 (sectores 256-287): leido en 0x8000 por prog:0478 y descomprimido a la VRAM con m01:4BAE  =====
+B 0x8000 El comprimido: un byte n; 0 acaba; con el bit 7, (n & 0x7F) veces el byte que sigue; si no, los n bytes que siguen tal cual. tools/graficos.py lo descomprime y lo dibuja
+D 0x8000 0x88E0 grafico_08_rle  RLE (m01:4073) a la VRAM 0x06000, 4096 bytes: la reserva de los patrones de los sprites (pagina 0, lineas 192-223 = 0x6000-0x6FFF, 128 patrones de 16 x 16): tuberias, gotas, grifo, avisos. m01:65EF copia los 64 primeros a la tabla de 0x7000 (R6 = 0x0E) y m01:5A53, 56DB y 5F14 cambian lineas sueltas
+D 0x88E0 0x8A00 relleno_08  Ceros hasta el final del sector: aqui acaba lo que se grabo

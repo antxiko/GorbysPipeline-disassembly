@@ -10,8 +10,18 @@
 
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8000..0x8a00  (2560 bytes)
-DATA_8000:
+; DATOS grafico_08_rle: RLE (m01:4073) a la VRAM 0x06000, 4096 bytes: la
+;   reserva de los patrones de los sprites (pagina 0, lineas 192-223 =
+;   0x6000-0x6FFF, 128 patrones de 16 x 16): tuberias, gotas, grifo, avisos.
+;   m01:65EF copia los 64 primeros a la tabla de 0x7000 (R6 = 0x0E) y
+;   m01:5A53, 56DB y 5F14 cambian lineas sueltas
+;   0x8000..0x88e0  (2272 bytes)
+
+; ----------------------------------------------------------------------
+; =====  Bloque 8 (sectores 256-287): leido en 0x8000 por prog:0478 y descomprimido a la VRAM con m01:4BAE  =====
+; El comprimido: un byte n; 0 acaba; con el bit 7, (n & 0x7F) veces el byte que sigue; si no, los n bytes que siguen tal cual. tools/graficos.py lo descomprime y lo dibuja
+; ----------------------------------------------------------------------
+DATA_grafico_08_rle:
 	defb 003h,000h,000h,03ch,084h,024h,003h,022h,023h,021h,083h,020h,001h,03fh,084h,000h	; 8000  ...<.$."#!. .?..
 	defb 004h,03ch,024h,024h,01ch,083h,000h,005h,080h,07ch,004h,004h,0fch,084h,000h,085h	; 8010  .<$$.....|......
 	defb 03ch,001h,03eh,085h,03fh,085h,000h,083h,038h,001h,01ch,083h,000h,004h,080h,0fch	; 8020  <.>.?...8.......
@@ -154,6 +164,12 @@ DATA_8000:
 	defb 080h,000h,080h,08ch,000h,007h,009h,000h,01ah,00dh,01ah,00dh,00bh,08bh,000h,003h	; 88b0  ................
 	defb 040h,000h,080h,08bh,000h,006h,020h,002h,000h,020h,000h,012h,08ah,000h,004h,040h	; 88c0  @..... .. .....@
 	defb 080h,000h,040h,088h,000h,084h,0ffh,0ffh,000h,0ffh,000h,0ffh,000h,0feh,000h,000h	; 88d0  ..@.............
+
+; ----------------------------------------------------------------------
+; DATOS relleno_08: Ceros hasta el final del sector: aqui acaba lo que se
+;   grabo
+;   0x88e0..0x8a00  (288 bytes)
+DATA_relleno_08:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 88e0  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 88f0  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 8900  ................

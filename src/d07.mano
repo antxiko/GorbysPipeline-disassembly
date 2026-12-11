@@ -1,0 +1,6 @@
+B 0x8000 =====  Bloque 7 (sectores 224-255): leido en 0x8000 por prog:0478 y descomprimido a la VRAM con m01:4BAE  =====
+B 0x8000 El comprimido: un byte n; 0 acaba; con el bit 7, (n & 0x7F) veces el byte que sigue; si no, los n bytes que siguen tal cual. tools/graficos.py lo descomprime y lo dibuja
+D 0x8000 0x90E6 sprites_pag1_rle  RLE (m01:4B85) a la VRAM 0x0E000, 8192 bytes: la chica de las banderas en dos posturas, sus tres caras y el recuadro de los mensajes (pagina 1, lineas 192-255)
+D 0x90E6 0xA0C5 sprites_pag2_rle  RLE (m01:4B85) a la VRAM 0x16000, 8192 bytes: las letras A-Z & - corazon . flecha, STAGE 1357 y las cifras 0-9 del marcador (lineas 192-215) y los tramos de tuberia del mapa con sus ciudades (224-255, paleta m01:4ECA) (pagina 2)
+D 0xA0C5 0xB15A sprites_pag3_rle  RLE (m01:4B85) a la VRAM 0x1E000, 8192 bytes: los cuadros del nino de arriba a la derecha, los destellos y las piezas del tablero, vacias y con agua (pagina 3, lineas 192-255)
+D 0xB15A 0xB200 relleno_07  Ceros hasta el final del sector: aqui acaba lo que se grabo

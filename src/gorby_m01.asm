@@ -143,8 +143,8 @@ primera_fase:		; Fase 1 y el dibujo de las fases ya hechas (m01:65D1)
 	ld (0c80ch),a		;4112
 	call tramos_hechos		;4115
 	ret			;4118
-monta_fase:		; Borra la caja de la pieza siguiente, los 32 objetos; pone la chica (8), el jugador (1), la siguiente (7), el agua (6) y el 0x0B; velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
-	call borra_caja		;4119   ; la caja de la pareja siguiente, vacia
+monta_fase:		; Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la chica (8), el jugador (1), la siguiente (7), el agua (6) y el 0x0B; velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
+	call patrones_sprites		;4119   ; los patrones de los sprites como vienen del disco
 	call sprites_fuera		;411c   ; sprites fuera
 	call objetos_a_cero		;411f   ; los objetos a cero
 	xor a			;4122   ; sin baile
@@ -2259,8 +2259,10 @@ especial_tipo:		; (desde m01:5276, jr z) la pareja de la caja es una especial: e
 	ret			;525d
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x525e..0x5261  (3 bytes)
-DATA_525E:
+; DATOS tipos_especial: El tipo del objeto para cada especial (0xC81C = 0, 1,
+;   2): 0x0C sube el tablero, 0x0F taladra, 0x13 borra una fila
+;   0x525e..0x5261  (3 bytes)
+DATA_tipos_especial:
 	defb 00ch,00fh,013h	; 525e
 
 ; ======================================================================
@@ -2936,12 +2938,12 @@ L_56BE:
 	ld (ix+00ch),a		;56d2   ; IX+0C = 0xFF
 	ld a,(0c81ch)		;56d5
 	ld (ix+00dh),a		;56d8   ; IX+0D = cual
-	rra			;56db   ; su aviso en el marcador: el dibujo 0xD0 o 0xD1 (bit 1 de cual) de la pagina 3
+	rra			;56db   ; su dibujo en la caja: los patrones 28-31 (linea 0xE7) desde la linea 0xD0 o 0xD1 de la reserva (bit 1 de cual)
 	and 001h		;56dc
 	add a,0d0h		;56de
 	ld b,001h		;56e0   ; 1 linea
 	ld d,0e7h		;56e2   ; a la 0xE7
-	call trozo_p3		;56e4
+	call copia_lineas		;56e4
 	ld a,(0c81ch)		;56e7   ; la siguiente especial
 	inc a			;56ea
 	ld (0c81ch),a		;56eb   ; la siguiente (0-2)
@@ -3288,20 +3290,23 @@ L_5A1F:
 	ld b,(ix+002h)		;5a4a   ; en su sitio
 	ld c,(ix+004h)		;5a4d
 	jp pon_sprite		;5a50
-agua_gira:		; El dibujo del grifo segun la direccion
+agua_gira:		; Los patrones 24-27 del grifo (la linea 0xE6 = VRAM 0x7300) segun la direccion: una linea de la reserva del bloque 8 (m01:5A65)
 	ld (ix+00bh),a		;5a53
-	ld l,a			;5a56   ; el trozo de la boca segun la direccion (m01:5A65)
+	ld l,a			;5a56   ; la linea de la reserva segun la direccion (m01:5A65: 0xDB, 0xDA, 0xDF, 0xD9)
 	ld h,000h		;5a57
 	ld bc,05a65h		;5a59
 	add hl,bc			;5a5c
 	ld a,(hl)			;5a5d
-	ld d,0e6h		;5a5e   ; en la linea 0xE6 de la pagina 3... (D = 0xE6, B = 1 de alto)
+	ld d,0e6h		;5a5e   ; a la linea 0xE6 (los patrones 24-27), 1 linea
 	ld b,001h		;5a60
-	jp trozo_p3		;5a62
+	jp copia_lineas		;5a62
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5a65..0x5a69  (4 bytes)
-DATA_5A65:
+; DATOS lineas_grifo: La linea de la reserva del bloque 8 (pagina 0) con los
+;   patrones del grifo para cada direccion del agua: 0xDB arriba, 0xDA
+;   derecha, 0xDF abajo, 0xD9 izquierda
+;   0x5a65..0x5a69  (4 bytes)
+DATA_lineas_grifo:
 	defb 0dbh,0dah,0dfh,0d9h	; 5a65
 
 ; ======================================================================
@@ -3309,7 +3314,7 @@ DATA_5A65:
 ; ======================================================================
 
 
-trozo_p3:		; HMMM de 16 x B desde la pagina 3 (columna A, y D) al mismo sitio
+copia_lineas:		; YMMM en la pagina 0: B lineas enteras de la A a la D. Con A >= 0xC0 y D >= 0xE0 cambia patrones de sprites: la tabla esta en 0x7000 (R6 = 0x0E, linea 0xE0) y la reserva del bloque 8 en 0x6000 (linea 0xC0); una linea son 4 patrones de 16 x 16
 	ld l,a			;5a69   ; SY = A (la linea de la pagina 0)
 	ld h,000h		;5a6a
 	ld (0d413h),hl		;5a6c
@@ -3317,11 +3322,11 @@ trozo_p3:		; HMMM de 16 x B desde la pagina 3 (columna A, y D) al mismo sitio
 	ld (0d417h),hl		;5a70
 	ld l,b			;5a73   ; NY = B
 	ld (0d41bh),hl		;5a74
-	ld l,000h		;5a77   ; SX = DX = 0... (L = 0, H se queda)
+	ld l,000h		;5a77   ; SX = DX = 0 (L = 0, H = 0): toda la linea
 	ld (0d415h),hl		;5a79
 	xor a			;5a7c
 	ld (0d41eh),a		;5a7d
-	ld a,0e0h		;5a80   ; YMMM (0xE0): copia en la vertical
+	ld a,0e0h		;5a80   ; YMMM (0xE0): de DX al borde, la linea entera
 	jp orden_vdp		;5a82
 xy_casilla:		; La X y la Y de la casilla A
 	ld l,a			;5a85
@@ -3383,9 +3388,12 @@ agua_corre:		; El agua avanza por las piezas: la tabla de m01:5AED da el paso y 
 	jp agua_corre		;5aea   ; la siguiente
 
 ; ----------------------------------------------------------------------
-; DATOS conexiones: Por pieza (1-8) y direccion de entrada (0-3): el paso en
-;   el tablero (+1, -1, +16, -16) y la direccion de salida (0 si no pasa, 4 la
-;   salida)
+; DATOS conexiones: Por pieza (16 x 4 entradas de 2 bytes) y direccion de
+;   entrada (0 arriba, 1 derecha, 2 abajo, 3 izquierda): el paso en el tablero
+;   (-16, +1, +16, -1) y la direccion de salida (4 la llegada); 0 0 si no
+;   pasa. m01:5AB4 solo mira las piezas 1-8 (and 0x1C); m01:5BB4 las 16 (and
+;   0x3C): 9 la boca del agua, 0x0A la llegada; las 7, 8 y 0x0B-0x10 van a
+;   cero
 ;   0x5aed..0x5b6d  (128 bytes)
 DATA_conexiones:
 	defb 000h,000h,000h,000h,001h,001h,0f0h,000h,001h,001h,000h,000h,000h,000h,010h,002h	; 5aed  ................
@@ -3901,9 +3909,9 @@ visita:		; Al pasar los puntos de m01:5F2E sale el siguiente de los tres que cru
 	inc hl			;5f11   ; el dibujo
 	ld c,(hl)			;5f12   ; C = el dibujo
 	push bc			;5f13
-	ld d,0eeh		;5f14   ; el aviso (2 lineas de A a 0xEE)
+	ld d,0eeh		;5f14   ; los patrones 56-63 (lineas 0xEE-0xEF) de la visita: 2 lineas de la reserva desde A
 	ld b,002h		;5f16   ; 2 lineas
-	call trozo_p3		;5f18   ; YMMM
+	call copia_lineas		;5f18   ; YMMM
 	pop bc			;5f1b
 	ld a,00ah		;5f1c   ; el objeto 4 (0xD080): tipo 0x0A
 	ld (0d080h),a		;5f1e   ; (0xD080)
@@ -4817,11 +4825,11 @@ DATA_orden_tramo2:
 ; ======================================================================
 
 
-borra_caja:		; Borra la caja de la pareja siguiente
-	ld a,0c0h		;65ef   ; el trozo 0xC0-0xCF de la pagina 0 encima de la caja (16 lineas a 0xE0)
+patrones_sprites:		; Los patrones 0-63 de los sprites como vienen del disco: lineas 0xC0-0xCF (0x6000, la reserva del bloque 8) a 0xE0-0xEF (0x7000, la tabla, R6 = 0x0E)
+	ld a,0c0h		;65ef   ; 16 lineas de la 0xC0 a la 0xE0: 64 patrones
 	ld b,010h		;65f1
 	ld d,0e0h		;65f3
-	jp trozo_p3		;65f5
+	jp copia_lineas		;65f5
 fondo_final:		; El fondo del final (m01:65FE)
 	ld hl,065feh		;65f8
 	jp orden_vdp_hl		;65fb
@@ -4958,7 +4966,7 @@ obj_esp_fila2:		; Tipo 0x15: asentada; si no esta justo en la punta del agua no 
 	ld a,0d2h		;6714   ; el aviso en el marcador
 	ld b,001h		;6716   ; 1 linea
 	ld d,0e7h		;6718   ; a la linea 0xE7
-	call trozo_p3		;671a
+	call copia_lineas		;671a
 	ld a,(ix+004h)		;671d   ; IX+0C y 0D: hasta donde se abren (desde su X)
 	ld (ix+00ch),a		;6720   ; IX+0C: la mitad izquierda
 	ld (ix+00dh),a		;6723   ; IX+0D: la derecha

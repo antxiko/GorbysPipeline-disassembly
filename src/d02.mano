@@ -1,0 +1,83 @@
+B 0x8000 =====  Bloque 2 (sectores 64-95): LA MUSICA, en el formato del motor de Compile (prog2)  =====
+B 0x8000 m01:4BD1 lo lee en 0x8000 y ahi se queda; m01:4A48 se lo da al motor (prog2:1802 con A = 3). El motor es el de Puyo Puyo
+B 0x8000 byte a byte, y tools/partitura.py recorre cada sonido, canal y orden como el; lo que no recorre esta dicho aqui.
+D 0x8000 0x8014 cabecera  Las 10 palabras para el motor (prog2:17DA): sonidos 0x84DA, envolventes 0x81EC, vibratos 0x812A, duraciones 0 (las de prog2:1D8F), instrumentos PSG 0x80DC y FM 0x8104, ordenes 0xAB y 0xAC 0 (no se usan), instrumentos del chip FM 0x800C, su puesta en marcha 0 (la de prog2)
+D 0x8014 0x80DC instrumentos_chip  Los instrumentos 1-25 del chip FM (8 bytes; la tabla empieza en 0x800C, el 0 no se lee). No se lee ninguno: los sonidos solo piden los 1-15 (tools/partitura.py) y con ellos el motor toma los de prog2:1CA7 (MSX-AUDIO, prog2:0B83) o los de la ROM del MSX-MUSIC (prog2:1656); esta tabla es para los de 0x10 en adelante
+D 0x80DC 0x8104 notas_psg  Las notas con instrumento 0xC0-0xC4 de los canales PSG (prog2:122B, 8 bytes): ningun canal las pide
+D 0x8104 0x812C notas_fm  Las 0xC0-0xC4 de los canales FM: ningun canal las pide
+D 0x812C 0x812E vibrato_puntero_1  El puntero del vibrato 1
+D 0x812E 0x8130 vibrato_puntero_2  El puntero del vibrato 2
+D 0x8130 0x8132 vibrato_puntero_3  El puntero del vibrato 3
+D 0x8132 0x8134 vibrato_puntero_4  El puntero del vibrato 4: ningun sonido lo pide
+D 0x8134 0x8136 vibrato_puntero_5  El puntero del vibrato 5
+D 0x8136 0x8138 vibrato_puntero_6  El puntero del vibrato 6: ningun sonido lo pide
+D 0x8138 0x813A vibrato_puntero_7  El puntero del vibrato 7
+D 0x813A 0x813C vibrato_puntero_8  El puntero del vibrato 8: ningun sonido lo pide
+D 0x813C 0x813E vibrato_puntero_9  El puntero del vibrato 9
+D 0x813E 0x8147 vibrato_1  El vibrato 1: desplazamientos por cuadro y la orden final
+D 0x8147 0x8174 vibrato_2  El vibrato 2: desplazamientos por cuadro y la orden final
+D 0x8174 0x8181 vibrato_3  El vibrato 3: desplazamientos por cuadro y la orden final
+D 0x8181 0x818D vibrato_4  El vibrato 4: ningun sonido lo pide
+D 0x818D 0x81A2 vibrato_5  El vibrato 5: desplazamientos por cuadro y la orden final
+D 0x81A2 0x81C2 vibrato_7  El vibrato 7: desplazamientos por cuadro y la orden final
+D 0x81C2 0x81D0 vibrato_8  El vibrato 8: ningun sonido lo pide
+D 0x81D0 0x81EE vibrato_9  El vibrato 9: desplazamientos por cuadro y la orden final
+D 0x81EE 0x81F0 envolvente_puntero_1  El puntero de la envolvente 1: ningun sonido la pide
+D 0x81F0 0x81F2 envolvente_puntero_2  El puntero de la envolvente 2
+D 0x81F2 0x81F4 envolvente_puntero_3  El puntero de la envolvente 3: ningun sonido la pide
+D 0x81F4 0x81F6 envolvente_puntero_4  El puntero de la envolvente 4
+D 0x81F6 0x81FC envolvente_puntero_5_7  Los punteros de las envolventes 5-7: ningun sonido las pide
+D 0x81FC 0x81FE envolvente_puntero_8  El puntero de la envolvente 8
+D 0x81FE 0x8200 envolvente_puntero_9  El puntero de la envolvente 9
+D 0x8200 0x8202 envolvente_puntero_10  El puntero de la envolvente 10
+D 0x8202 0x8204 envolvente_puntero_11  El puntero de la envolvente 11: ningun sonido la pide
+D 0x8204 0x8206 envolvente_puntero_12  El puntero de la envolvente 12
+D 0x8206 0x8208 envolvente_puntero_13  El puntero de la envolvente 13
+D 0x8208 0x8216 envolvente_puntero_14_20  Los punteros de las envolventes 14-20: ningun sonido las pide
+D 0x8216 0x8218 envolvente_puntero_21  El puntero de la envolvente 21
+D 0x8218 0x821A envolvente_puntero_22  El puntero de la envolvente 22
+D 0x821A 0x821C envolvente_puntero_23  El puntero de la envolvente 23
+D 0x821C 0x821E envolvente_puntero_24  El puntero de la envolvente 24
+D 0x821E 0x824C envolvente_1  La envolvente 1: ningun sonido la pide
+D 0x824C 0x8257 envolvente_2  La envolvente 2: volumenes por cuadro y la orden final
+D 0x8257 0x8260 envolvente_3  La envolvente 3: ningun sonido la pide
+D 0x8260 0x8288 envolvente_4  La envolvente 4: volumenes por cuadro y la orden final
+D 0x8288 0x82C5 envolventes_5_7  Las envolventes 5, 6 (0x8297) y 7 (0x829A): ningun sonido las pide
+D 0x82C5 0x82D2 envolvente_8  La envolvente 8: volumenes por cuadro y la orden final
+D 0x82D2 0x82D3 envolvente_11  La envolvente 11: su primer byte; sigue con los de la 9. Ningun sonido la pide
+D 0x82D3 0x830D envolvente_9  La envolvente 9: volumenes por cuadro y la orden final
+D 0x830D 0x831A envolvente_10  La envolvente 10: volumenes por cuadro y la orden final
+D 0x831A 0x831E envolvente_12  La envolvente 12: volumenes por cuadro y la orden final
+D 0x831E 0x8348 envolvente_13  La envolvente 13: volumenes por cuadro y la orden final
+D 0x8348 0x83DE envolventes_14_20  Las envolventes 14 a 20: ningun sonido las pide
+D 0x83DE 0x83E5 envolvente_21  La envolvente 21: volumenes por cuadro y la orden final
+D 0x83E5 0x846E envolvente_22  La envolvente 22: volumenes por cuadro y la orden final
+D 0x846E 0x84A1 envolvente_23  La envolvente 23: volumenes por cuadro y la orden final
+D 0x84A1 0x84DA envolvente_24  La envolvente 24: volumenes por cuadro y la orden final
+D 0x84DA 0x850A tabla_sonidos  Los punteros de los 24 sonidos (0x00-0x17); el 0x0F apunta al mismo que el 0x0E
+D 0x850A 0x8521 sonido_00  Sonido 0x00, el silencio (el motor lo toca al callar, prog2:0A31): cabecera y canales
+D 0x8521 0x8857 sonido_01  Sonido 0x01, la musica del titulo (m01:40B5): cabecera y canales
+D 0x8857 0x8A51 sonido_02  Sonido 0x02, la musica de la fase 1 (m01:41AE): cabecera y canales
+D 0x8A51 0x8D38 sonido_03  Sonido 0x03, la musica de la fase 2 (m01:41AE): cabecera y canales
+D 0x8D38 0x8E9F sonido_04  Sonido 0x04, la musica de la fase 3 (m01:41AE): cabecera y canales
+D 0x8E9F 0x8EA1 restos_04  Dos bytes tras el salto de un canal del sonido 0x04 (0x80 a 0x8DA6) que nadie lee
+D 0x8EA1 0x9034 sonido_04b  Sigue el sonido 0x04: los canales que quedan
+D 0x9034 0x9332 sonido_05  Sonido 0x05, la musica de la fase 4 (m01:41AE): cabecera y canales
+D 0x9332 0x9786 sonido_06  Sonido 0x06, la musica de la fase 5 (m01:41AE): cabecera y canales
+D 0x9786 0x990C sonido_07  Sonido 0x07, la musica de la fase 6 (m01:41AE): cabecera y canales
+D 0x990C 0x9A75 sonido_08  Sonido 0x08, la musica de la fase 7 (m01:41AE): cabecera y canales
+D 0x9A75 0x9CFE sonido_09  Sonido 0x09, la musica de la fase 8 (m01:41AE): cabecera y canales
+D 0x9CFE 0x9EE9 sonido_0a  Sonido 0x0A, la musica de la fase 9 (m01:41AE): cabecera y canales
+D 0x9EE9 0x9FCC sonido_0b  Sonido 0x0B, el juego no la pide: cabecera y canales
+D 0x9FCC 0xA11A sonido_0c  Sonido 0x0C, la fase hecha (m01:5FD3): cabecera y canales
+D 0xA11A 0xA1E6 sonido_0d  Sonido 0x0D, GAME OVER (m01:5EBA): cabecera y canales
+D 0xA1E6 0xA264 sonido_0e  Sonido 0x0E (y 0x0F, que apunta aqui), el juego no los pide: cabecera y canales
+D 0xA264 0xA275 sonido_10  Sonido 0x10, girar la pareja (m01:538D, 5605): cabecera y canales
+D 0xA275 0xA285 sonido_11  Sonido 0x11, la pareja se asienta (m01:544C); nombre hecho (m01:61BB): cabecera y canales
+D 0xA285 0xA29C sonido_12  Sonido 0x12, el tablero sube una fila (m01:6A30): cabecera y canales
+D 0xA29C 0xA2AE sonido_13  Sonido 0x13, el agua llena una casilla (m01:5ADF, 6726): cabecera y canales
+D 0xA2AE 0xA2C4 sonido_14  Sonido 0x14, mover la pareja a un lado (m01:53BE, 53E0, 5625, 563A); un tramo del mapa (m01:649C); elegir (m01:42C7, 615F, 6174): cabecera y canales
+D 0xA2C4 0xA2E5 sonido_15  Sonido 0x15, lo de encima cae (m01:5C78): cabecera y canales
+D 0xA2E5 0xA2FD sonido_16  Sonido 0x16, sale una especial (m01:56BE): cabecera y canales
+D 0xA2FD 0xA30F sonido_17  Sonido 0x17, llega una pareja (m01:52AA), las tres especiales (m01:66B8, 67D0, 68FA), el nino salta y cae al acabarse la partida (m01:5D61, 5DEC), una letra del nombre (m01:619E), los fuegos del final (m01:6637): cabecera y canales
+D 0xA30F 0xA400 relleno_02  Ceros hasta el final del sector: aqui acaba lo que se grabo

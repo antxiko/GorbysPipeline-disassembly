@@ -1,0 +1,4 @@
+B 0x8000 =====  Bloque 3 (sectores 96-127): leido en 0x8000 por prog:0478 y descomprimido a la VRAM con m01:4BAE  =====
+B 0x8000 El comprimido: un byte n; 0 acaba; con el bit 7, (n & 0x7F) veces el byte que sigue; si no, los n bytes que siguen tal cual. tools/graficos.py lo descomprime y lo dibuja
+D 0x8000 0xA5EB grafico_03_rle  RLE (m01:4089) a la VRAM 0x00000, 24576 bytes: la pantalla de la partida (pagina 0, 192 lineas): el marcador STAGE / LEVEL / PIPES / SCORE, la chica de las banderas, el tubo y el muro de ladrillo; paleta m01:4EEA
+D 0xA5EB 0xA600 relleno_03  Ceros hasta el final del sector: aqui acaba lo que se grabo

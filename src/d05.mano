@@ -1,0 +1,4 @@
+B 0x8000 =====  Bloque 5 (sectores 160-191): leido en 0x8000 por prog:0478 y descomprimido a la VRAM con m01:4BAE  =====
+B 0x8000 El comprimido: un byte n; 0 acaba; con el bit 7, (n & 0x7F) veces el byte que sigue; si no, los n bytes que siguen tal cual. tools/graficos.py lo descomprime y lo dibuja
+D 0x8000 0xA715 grafico_05_rle  RLE (m01:4065) a la VRAM 0x10000, 24576 bytes: el mapa de Eurasia (pagina 2, 192 lineas) de la fase hecha y del final (m01:6461); paleta m01:4ECA
+D 0xA715 0xA800 relleno_05  Ceros hasta el final del sector: aqui acaba lo que se grabo

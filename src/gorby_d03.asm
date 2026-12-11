@@ -10,8 +10,17 @@
 
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8000..0xa600  (9728 bytes)
-DATA_8000:
+; DATOS grafico_03_rle: RLE (m01:4089) a la VRAM 0x00000, 24576 bytes: la
+;   pantalla de la partida (pagina 0, 192 lineas): el marcador STAGE / LEVEL /
+;   PIPES / SCORE, la chica de las banderas, el tubo y el muro de ladrillo;
+;   paleta m01:4EEA
+;   0x8000..0xa5eb  (9707 bytes)
+
+; ----------------------------------------------------------------------
+; =====  Bloque 3 (sectores 96-127): leido en 0x8000 por prog:0478 y descomprimido a la VRAM con m01:4BAE  =====
+; El comprimido: un byte n; 0 acaba; con el bit 7, (n & 0x7F) veces el byte que sigue; si no, los n bytes que siguen tal cual. tools/graficos.py lo descomprime y lo dibuja
+; ----------------------------------------------------------------------
+DATA_grafico_03_rle:
 	defb 0ach,000h,004h,002h,03fh,032h,070h,084h,000h,004h,002h,03fh,032h,070h,0f4h,000h	; 8000  ....?2p....?2p..
 	defb 004h,002h,03fh,032h,070h,084h,000h,004h,002h,03fh,032h,070h,0f4h,000h,004h,002h	; 8010  ..?2p....?2p....
 	defb 03fh,032h,070h,084h,000h,004h,002h,03fh,032h,070h,0f4h,000h,004h,002h,03fh,032h	; 8020  ?2p....?2p....?2
@@ -618,5 +627,12 @@ DATA_8000:
 	defb 0b7h,0b2h,0b8h,027h,072h,0b7h,0b7h,0b2h,0b8h,027h,072h,0b7h,0b7h,0b2h,0b8h,027h	; a5b0  ...'r....'r....'
 	defb 072h,0b7h,0b7h,0b2h,0b8h,027h,072h,0b7h,0b7h,0b2h,0b8h,027h,072h,0b7h,0b7h,0b2h	; a5c0  r....'r....'r...
 	defb 0b8h,027h,072h,0b7h,0b7h,0b2h,0b8h,027h,072h,0b7h,0b7h,0b2h,0b8h,027h,00bh,072h	; a5d0  .'r....'r....'.r
-	defb 0b7h,0b7h,0b2h,0b8h,027h,072h,0b7h,0b7h,0b2h,0b8h,000h,000h,000h,000h,000h,000h	; a5e0  ....'r..........
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; a5f0  ................
+	defb 0b7h,0b7h,0b2h,0b8h,027h,072h,0b7h,0b7h,0b2h,0b8h,000h	; a5e0  ....'r.....
+
+; ----------------------------------------------------------------------
+; DATOS relleno_03: Ceros hasta el final del sector: aqui acaba lo que se
+;   grabo
+;   0xa5eb..0xa600  (21 bytes)
+DATA_relleno_03:
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; a5eb  ................
+	defb 000h,000h,000h,000h,000h	; a5fb

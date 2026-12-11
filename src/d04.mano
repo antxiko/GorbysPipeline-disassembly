@@ -1,0 +1,4 @@
+B 0x8000 =====  Bloque 4 (sectores 128-159): leido en 0x8000 por prog:0478 y descomprimido a la VRAM con m01:4BAE  =====
+B 0x8000 El comprimido: un byte n; 0 acaba; con el bit 7, (n & 0x7F) veces el byte que sigue; si no, los n bytes que siguen tal cual. tools/graficos.py lo descomprime y lo dibuja
+D 0x8000 0xB8F3 grafico_04_rle  RLE (m01:405E) a la VRAM 0x08000, 24576 bytes: el titulo (pagina 1, 192 lineas): el letrero, los dos ninos y Gorbachov en la tuberia; paleta m01:4EAA
+D 0xB8F3 0xBA00 relleno_04  Ceros hasta el final del sector: aqui acaba lo que se grabo

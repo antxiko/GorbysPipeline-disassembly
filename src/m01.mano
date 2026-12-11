@@ -32,7 +32,7 @@ L 0x40D4 fase  (desde m01:64D7) monta la fase 0xC80C y el bucle
 L 0x40D7 bucle  EL BUCLE DE LA PARTIDA: espera el cuadro, la pausa con STOP (m01:4E81), los 32 objetos y los sprites
 L 0x40F0 puntos_a_cero  Puntos, contador de piezas hasta la especial (20) y la cuenta de visitas a 0; la caja del marcador (m01:667F)
 L 0x4110 primera_fase  Fase 1 y el dibujo de las fases ya hechas (m01:65D1)
-L 0x4119 monta_fase  Borra la caja de la pieza siguiente, los 32 objetos; pone la chica (8), el jugador (1), la siguiente (7), el agua (6) y el 0x0B; velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
+L 0x4119 monta_fase  Los patrones de los sprites de nuevo (m01:65EF), los 32 objetos; pone la chica (8), el jugador (1), la siguiente (7), el agua (6) y el 0x0B; velocidad y tuberias de la fase y el nivel (m01:41B2/41D6), el tablero, GET READY, 60 cuadros y la musica de la fase
 C 0x4146 0xC80C: la fase (1-9); cada una 4 bytes en m01:41B2
 C 0x4157 0xC80B: el nivel (1-10); 4 bytes cada uno en m01:41D6
 C 0x4166 la velocidad de caida: la de la fase mas la del nivel
@@ -181,6 +181,7 @@ L 0x51EA cae_rapido  Mueve la Y: con abajo pulsado a 0x80 (4 puntos por cuadro),
 L 0x51F6 mueve_y  Suma la velocidad (IX+6 con signo, en 1/32 de punto) a la Y (IX+2 entera, IX+3 fraccion)
 L 0x523A mueve  X (IX+4) + IX+7, la Y con su velocidad, y la velocidad + IX+8 (frena o acelera)
 L 0x5250 especial_tipo  (desde m01:5276, jr z) la pareja de la caja es una especial: el objeto pasa al tipo de m01:525E segun cual (0x0C, 0x0F o 0x13)
+D 0x525E 0x5261 tipos_especial  El tipo del objeto para cada especial (0xC81C = 0, 1, 2): 0x0C sube el tablero, 0x0F taladra, 0x13 borra una fila
 L 0x5261 obj_pareja_llega  Tipo 1: LA PAREJA DE PIEZAS NUEVA: toma la de la caja (IX+2C, 2D, la del objeto 7); si la columna de entrada esta ocupada (0xC716) es el final (m01:5E91); entra por arriba frenando 60 cuadros y pasa al tipo 2
 L 0x52D7 obj_pareja  Tipo 2: LA PAREJA CAYENDO: si toca abajo, tipo 3; si no, abajo rapido, izquierda/derecha, girar y se pinta
 L 0x52EB pinta_pareja  Las dos piezas (IX+0C y IX+0D) en su sitio, la segunda al lado segun el giro (IX+5) con el giro a medias de IX+0B (m01:534A)
@@ -224,11 +225,12 @@ L 0x5962 pinta_derecha  La columna de la derecha (dos casillas de ancho): las bo
 L 0x59B2 pinta_izquierda  La columna de la izquierda: las bocas de llegada (dibujo 9) o la pared (8)
 D 0x59D7 0x59E6 orden_pausa  HMMM del tablero (m01:4E81)
 L 0x59E6 obj_agua  Tipo 6: EL AGUA: sale de la boca mas baja de la derecha y corre por las tuberias que encuentre (m01:5AA0) cada vez que cambia el tablero (0xC805); sin bocas, se acabo
-L 0x5A53 agua_gira  El dibujo del grifo segun la direccion
-L 0x5A69 trozo_p3  HMMM de 16 x B desde la pagina 3 (columna A, y D) al mismo sitio
+L 0x5A53 agua_gira  Los patrones 24-27 del grifo (la linea 0xE6 = VRAM 0x7300) segun la direccion: una linea de la reserva del bloque 8 (m01:5A65)
+D 0x5A65 0x5A69 lineas_grifo  La linea de la reserva del bloque 8 (pagina 0) con los patrones del grifo para cada direccion del agua: 0xDB arriba, 0xDA derecha, 0xDF abajo, 0xD9 izquierda
+L 0x5A69 copia_lineas  YMMM en la pagina 0: B lineas enteras de la A a la D. Con A >= 0xC0 y D >= 0xE0 cambia patrones de sprites: la tabla esta en 0x7000 (R6 = 0x0E, linea 0xE0) y la reserva del bloque 8 en 0x6000 (linea 0xC0); una linea son 4 patrones de 16 x 16
 L 0x5A85 xy_casilla  La X y la Y de la casilla A
 L 0x5AA0 agua_corre  El agua avanza por las piezas: la tabla de m01:5AED da el paso y la direccion nueva; cada casilla llena (bit 4) se pinta con el sonido 0x13; en la 0x0A (la salida) se hace la tuberia (m01:5B8F); si no hay paso, se vacia (m01:5B6D)
-D 0x5AED 0x5B6D conexiones  Por pieza (1-8) y direccion de entrada (0-3): el paso en el tablero (+1, -1, +16, -16) y la direccion de salida (0 si no pasa, 4 la salida)
+D 0x5AED 0x5B6D conexiones  Por pieza (16 x 4 entradas de 2 bytes) y direccion de entrada (0 arriba, 1 derecha, 2 abajo, 3 izquierda): el paso en el tablero (-16, +1, +16, -1) y la direccion de salida (4 la llegada); 0 0 si no pasa. m01:5AB4 solo mira las piezas 1-8 (and 0x1C); m01:5BB4 las 16 (and 0x3C): 9 la boca del agua, 0x0A la llegada; las 7, 8 y 0x0B-0x10 van a cero
 L 0x5B6D agua_vacia  No pasa: el agua se va de todas las casillas y vuelve a buscar desde una salida mas arriba
 L 0x5B8F tuberia_hecha  LA TUBERIA LLEGA: la recorre desde la boca contando piezas (0xC807) y marcando (bit 5) lo que esta encima de sus tramos que miran arriba; vacia las filas de debajo de su punto mas bajo (cuenta 0xC808 las casillas y 0xC809 los bloques marcados que habia), quita la tuberia, lo marcado se vuelve bloque (7) y cae todo
 L 0x5C78 cae_todo  Sonido 0x15 y lo de encima cae hasta que no se mueve nada (parpadeo del marco en cada paso)
@@ -279,7 +281,7 @@ D 0x6561 0x65C3 lista_tramos  Las casillas (x, y) del dibujo, fase a fase (0, 0 
 D 0x65C3 0x65D1 orden_tramo  HMMM de un tramo
 L 0x65D1 tramos_hechos  En el marcador, las fases ya hechas
 D 0x65E1 0x65EF orden_tramo2  HMMM de los tramos del marcador
-L 0x65EF borra_caja  Borra la caja de la pareja siguiente
+L 0x65EF patrones_sprites  Los patrones 0-63 de los sprites como vienen del disco: lineas 0xC0-0xCF (0x6000, la reserva del bloque 8) a 0xE0-0xEF (0x7000, la tabla, R6 = 0x0E)
 L 0x65F8 fondo_final  El fondo del final (m01:65FE)
 D 0x65FE 0x660D orden_final  HMMM del final
 L 0x660D obj_fuego  Tipo 0x17: el final: en cada sitio de m01:6655 (cada 47 cuadros) los dibujos 0x34-0x37 y el sonido 0x17
@@ -711,7 +713,7 @@ C 0x56B3 la primera
 C 0x56BE la especial: el sonido 0x16
 C 0x56C3 la proxima, 2 parejas mas lejos que esta
 C 0x56D0 IX+0C = 0xFF: especial; IX+0D: cual (0-2)
-C 0x56DB su aviso en el marcador: el dibujo 0xD0 o 0xD1 (bit 1 de cual) de la pagina 3
+C 0x56DB su dibujo en la caja: los patrones 28-31 (linea 0xE7) desde la linea 0xD0 o 0xD1 de la reserva (bit 1 de cual)
 C 0x56E7 la siguiente especial
 C 0x577C en la caja, Y = 12, X = 0xE8
 C 0x5791 su primera pareja
@@ -751,13 +753,13 @@ C 0x5A26 el grifo en su casilla
 C 0x5A2C cambio de direccion: su dibujo
 C 0x5A35 IX+9 cuenta cuadros (no se usa: B se pisa)
 C 0x5A44 el dibujo del agua: 0x21 + direccion x 2
-C 0x5A56 el trozo de la boca segun la direccion (m01:5A65)
-C 0x5A5E en la linea 0xE6 de la pagina 3... (D = 0xE6, B = 1 de alto)
+C 0x5A56 la linea de la reserva segun la direccion (m01:5A65: 0xDB, 0xDA, 0xDF, 0xD9)
+C 0x5A5E a la linea 0xE6 (los patrones 24-27), 1 linea
 C 0x5A69 SY = A (la linea de la pagina 0)
 C 0x5A6F DY = D
 C 0x5A73 NY = B
-C 0x5A77 SX = DX = 0... (L = 0, H se queda)
-C 0x5A80 YMMM (0xE0): copia en la vertical
+C 0x5A77 SX = DX = 0 (L = 0, H = 0): toda la linea
+C 0x5A80 YMMM (0xE0): de DX al borde, la linea entera
 C 0x5A86 X = 0x64 + columna x 12
 C 0x5A90 Y = 8 + fila x 12
 C 0x5AA4 la casilla del agua
@@ -841,7 +843,7 @@ C 0x5EF7 los 4 bytes del siguiente
 C 0x5F04 por encima de 999.999 no sale ninguno mas
 C 0x5F09 aun no llega
 C 0x5F0E la linea, la velocidad y el dibujo
-C 0x5F14 el aviso (2 lineas de A a 0xEE)
+C 0x5F14 los patrones 56-63 (lineas 0xEE-0xEF) de la visita: 2 lineas de la reserva desde A
 C 0x5F1C el objeto 4 (0xD080): tipo 0x0A
 C 0x5F44 Y = 0xC0, X = 0xA4
 C 0x5F4E dos dibujos alternos, cada 2^IX+8 cuadros
@@ -933,7 +935,7 @@ C 0x6525 el nivel siguiente
 C 0x6532 las A - 1 fases ya hechas
 C 0x6541 (0, 0): la fase siguiente
 C 0x65DC en el marcador, siempre las 9 (A = 10)
-C 0x65EF el trozo 0xC0-0xCF de la pagina 0 encima de la caja (16 lineas a 0xE0)
+C 0x65EF 16 lineas de la 0xC0 a la 0xE0: 64 patrones
 C 0x660D cada 47 cuadros un sitio nuevo
 C 0x661D (0, x): se acabo
 C 0x663C el dibujo segun el tiempo que le queda
@@ -1257,7 +1259,7 @@ C 0x6988 toca?
 C 0x6992 se acabo el margen?
 C 0x6998 aun se mueve
 C 0x699B su dibujo
-C 0x4119 la caja de la pareja siguiente, vacia
+C 0x4119 los patrones de los sprites como vienen del disco
 C 0x412D (el objeto 1)
 C 0x4130 su primera pareja
 C 0x4139 (el objeto 2)

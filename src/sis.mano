@@ -1,0 +1,23 @@
+B 0x0000 =====  Los sectores 1-31: la FAT, el directorio y restos  =====
+B 0x0000 El juego no usa el sistema de ficheros: lee sus bloques por numero de sector (prog:0478). La FAT solo esta para que
+B 0x0000 el MSX-DOS no escriba encima: marca como malos (0xFF7) los clusters 2-3 y 75-714 (sectores 14-17 y 160-1439).
+B 0x0000 Los 4-74 (sectores 18-159) quedan libres, y alli estan el codigo y los bloques 2-4 (musica, partida y titulo).
+B 0x0000 Todo como en el disco de Puyo Puyo, que marca hasta el cluster 713.
+B 0x0000 Medido en tools/maquina.py: el juego lee el sector 0, los 31 del residente y los bloques 1-9 (todos al arrancar) y nada mas.
+D 0x0000 0x0600 fat_1  La primera FAT (3 sectores): 0xF9 (disco de 720 KB), clusters 2-3 y 75-714 malos (0xFF7), 4-74 libres
+D 0x0600 0x0C00 fat_2  La segunda FAT: igual que la primera
+D 0x0C00 0x1A00 directorio  El directorio raiz (7 sectores, 112 entradas): vacio; cada entrada empieza por 0 (no hay mas) y el resto es 0xE5 del formateo
+D 0x1A00 0x1A20 ceros_14  Ceros: la entrada del bloque 0
+B 0x1A20 La lista de los ficheros del disco de desarrollo, una entrada de 32 bytes por bloque (la n en 0x1A00 + 32 n): 1, el
+B 0x1A20 nombre 8 + 3, en +0x0E y +0x16 dos numeros de 32 bits y en +0x12 el tamano, que es justo lo que ocupa cada bloque (lo
+B 0x1A20 medido en las notas de d02-d09 y m01). GOL.COM 0x2A40 (m01: el juego), SDDAT.DAT 0x230F (2: la musica), GMM.CND 0x25EB
+B 0x1A20 (3: la pantalla de la partida), TIT.CND 0x38F3 (4: el titulo), MAP.CND 0x2715 (5: el mapa), RE.CND 0x2CD9 (6: la tabla
+B 0x1A20 de records), GMBG.CND 0x315A (7: las letras, la chica y las piezas), GMOBJA.CND 0x08E0 (8: los patrones de los
+B 0x1A20 sprites) y TIMB.CND 0x08B2 (9: los creditos, Tokuma Intermedia). Los dos numeros, leidos como segundos desde 1970,
+B 0x1A20 dan fechas de 1991: el primero, del 28-2 (TIT y MAP) al 29-3 (GOL.COM); el segundo, el 12-3-1991 entre las 14:14:15 y
+B 0x1A20 las 14:14:44 para los bloques 2-9, unos 4 segundos cada uno, y el 29-3 para GOL.COM, 4 segundos despues del primero.
+D 0x1A20 0x1B40 lista_ficheros  Las 9 entradas, de GOL.COM (bloque 1) a TIMB.CND (bloque 9)
+D 0x1B40 0x1F80 ceros_15  Ceros: los bloques 10-43, que no existen
+D 0x1F80 0x1FA0 dmtiny_sys  La entrada del bloque 44 (el sector 1408): DMTINY.SYS, 0x1EA9 bytes, el programa residente (0x0100-0x1FA8, el mismo que el de Puyo Puyo); sus numeros dan el 8-1-1990 y el 10-5-1990
+D 0x1FA0 0x2200 ceros_16  Ceros hasta el final del sector 17
+D 0x2200 0x3E00 sin_grabar_sis  0xE5: los sectores 18-31, sin escribir desde el formateo
