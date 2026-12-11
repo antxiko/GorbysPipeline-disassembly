@@ -1,0 +1,1435 @@
+B 0x077C =====  La biblioteca del programa: el motor de sonido  =====
+D 0x077C 0x0789 gancho_c700  Se copia a 0xC700 (prog:0218) y H.TIMI salta aqui: ld a,(C018) / pop iy / ld ix,0A1B / call C042 = cada interrupcion, prog2:0A1B en la RAM del programa
+D 0x0789 0x0A1B vars_sonido  Las variables del motor (ceros en el disco): 0x078D estado, 0x078E-0x079D los registros del PSG, 0x07A2-0x07E7 los registros FM de cada canal y su copia, 0x07E8 la salida, 0x07EB 13 canales de 0x28 bytes, 0x09F3 el canal de efectos
+L 0x0A1B cuadro_sonido  Cada interrupcion (por 0xC700): avanza los 13 canales de musica (o el de efectos) y vuelca a los chips
+C 0x0A1E bit 2 de 0x078D: ya esta dentro (la interrupcion no entra dos veces)
+C 0x0A57 13 canales de 0x28 bytes desde 0x07EB
+C 0x0A45 el canal de efectos (0x09F3) cuando suena uno
+L 0x0B52 vuelca_fm  0x07E8: bit 7 = hay FM; bit 5 = MSX-AUDIO (Y8950, puertos 0xC0/0xC1), si no MSX-MUSIC (OPLL, 0x7C/0x7D); bit 6 = 9 canales sin percusion (si no, 6 + percusion)
+C 0x0B59 los instrumentos: 8 bytes cada uno desde prog2:1CA7
+C 0x0CFB el registro 0xBD del Y8950: la percusion (0x07D0)
+L 0x0D62 vuelca_opll  MSX-MUSIC: el instrumento propio (0x07E6 con bit 7: sus 8 bytes de prog2:1CA7 a los registros 0-7), y por canal 0x30 (instrumento y volumen), 0x20 (clave y bloque), 0x10 (frecuencia)
+C 0x0E12 el registro 0x0E del OPLL: la percusion
+L 0x0E48 vuelca_psg  Los registros 0-10 del PSG desde 0x078E; y la envolvente (13, 11, 12) si 0x079C la pide
+L 0x0E81 espera_fm  push hl / pop hl / ret: tiempo para el chip FM entre escrituras
+L 0x0E84 corta_efectos  Si 0x078B o 0x078C piden parar, prog2:1948
+B 0x0A1B Cada canal ocupa 0x28 bytes (IX). Los 9 primeros (11 con FM) vienen del sonido al empezar (prog2:1A7F):
+B 0x0A1B   +00 estado (0 = parado; bits 0-1 tono/ruido, 1 tambien percusion, 3 la nota es el periodo del ruido,
+B 0x0A1B       2 y 3 respetan lo que otro canal puso, 4 ligado, 5 manda sobre los canales de antes, 6 no se puede quitar)  +01 volumen 0-15 (bit 4 envolvente del PSG)
+B 0x0A1B   +02 envolvente (prog2:1DDD; con bit 4 de +01, la forma del PSG)  +03 vibrato (prog2:1D9F)  +04 transporte
+B 0x0A1B   +05 tempo (0 = cada cuadro)  +06 el canal del chip (PSG 0-2, FM 0-8)  +07/08 por donde va  +09 instrumento FM
+B 0x0A1B   +0A mas del FM (bit 5 sostenido; 0-7 la percusion)  +0B banderas (E')  +0C banderas (C')  +0D cuadros de la nota
+B 0x0A1B   +0E su duracion  +0F acumulador del tempo  +10/11 contadores de repeticion  +12 volumen FM  +13 nota
+B 0x0A1B   +14 el numero del sonido  +15 cuanto suena (staccato)  +16/17 frecuencia  +18/19/1A rampa de volumen
+B 0x0A1B   +1B nota del barrido  +1C/1D destino del portamento (o ruido)  +1E paso de la envolvente  +1F paso del vibrato
+B 0x0A1B   +20 velocidad del portamento / barrido  +21 afinacion  +22/23 la segunda voz  +24/25 periodo de la envolvente
+B 0x0A1B   del PSG  +26/27 la vuelta de la subrutina. E' = +0B: 0 segunda voz, 1 rampa acabada, 2 la nota suena,
+B 0x0A1B   3 con el fundido, 4 rampa hacia abajo, 5 rampa, 6 sentido del barrido, 7 barrido. C' = +0C: 0 portamento,
+B 0x0A1B   1 callado, 2 el mismo sonido otra vez. D' = +00.
+C 0x0A1B el estado del motor
+C 0x0A20 ya dentro: vuelve
+C 0x0A21 corta los sonidos que se pidieron parar
+C 0x0A24 las salidas a cero: cada canal las rellena
+C 0x0A27 dentro
+C 0x0A29 bit 0: callarlo todo (la pausa, prog2:19AF)
+C 0x0A2B no
+C 0x0A2E una sola vez
+C 0x0A31 A = 0: el sonido 0...
+C 0x0A32 ... arrancado (el silencio)
+C 0x0A35 el +0C del primer canal
+C 0x0A38 0x28 bytes cada uno
+C 0x0A3B los 14 (con el de efectos)
+C 0x0A3D callado: vuelve a sonar con su nota siguiente
+C 0x0A3F el siguiente
+C 0x0A40 todos
+C 0x0A42 el estado
+C 0x0A43 sigue
+C 0x0A4B uno solo
+C 0x0A4D bit 1: en pausa?
+C 0x0A4F si: solo el canal de efectos
+C 0x0A51 suena el canal de efectos?
+C 0x0A55 si: solo el (los demas no avanzan)
+C 0x0A5D el estado del canal
+C 0x0A60 parado?
+C 0x0A61 si: el siguiente
+C 0x0A64 D' = estado
+C 0x0A65 E' = banderas +0B
+C 0x0A68 C' = banderas +0C
+C 0x0A6B a las de siempre
+C 0x0A6C el tempo
+C 0x0A6F 0: cada cuadro
+C 0x0A72 + el acumulador
+C 0x0A78 sin acarreo: este cuadro no avanza la nota
+C 0x0A7A los cuadros de la nota
+C 0x0A7E la nota suena?
+C 0x0A81 no
+C 0x0A83 cuanto suena (staccato)
+C 0x0A86 0: toda la duracion
+C 0x0A89 ya?
+C 0x0A8A justo
+C 0x0A8C aun no
+C 0x0A8F se suelta la nota
+C 0x0A95 un cuadro mas
+C 0x0A9A la duracion?
+C 0x0A9D si: lo siguiente de la musica (prog2:0F2A)
+C 0x0AA0 la envolvente
+C 0x0AA3 x 2
+C 0x0AA4 ninguna: el volumen tal cual
+C 0x0AA6 la del PSG?
+C 0x0AAA no: la de la tabla
+C 0x0AAD el volumen
+C 0x0AB0 0x07EA: el volumen de salida del canal
+C 0x0AB3 sigue
+C 0x0AB6 un paso de la envolvente (prog2:1362)
+C 0x0ABA portamento?
+C 0x0ABD si: prog2:1428
+C 0x0AC0 el vibrato
+C 0x0AC5 x 2
+C 0x0AC6 si hay: prog2:13CC
+C 0x0ACA percusion?
+C 0x0ACD si: prog2:14C7 (el ruido)
+C 0x0AD1 barrido?
+C 0x0AD4 si: prog2:0E9A
+C 0x0AD7 la nota y el volumen a los registros (prog2:152B)
+C 0x0ADB rampa de volumen?
+C 0x0ADD no
+C 0x0AE0 su paso
+C 0x0AE3 + el acumulador
+C 0x0AE9 sin acarreo: aun no
+C 0x0AEB el volumen
+C 0x0AEE el de destino?
+C 0x0AF1 no
+C 0x0AF4 si: rampa acabada
+C 0x0AF9 aun no
+C 0x0AFB el volumen
+C 0x0AFE - 1
+C 0x0AFF hacia abajo?
+C 0x0B01 si
+C 0x0B03 no: + 1
+C 0x0B05 el nuevo volumen
+C 0x0B08 las banderas, guardadas
+C 0x0B0B el estado del motor
+C 0x0B0E sin los bits 6-7 (los de este canal)
+C 0x0B13 0x28
+C 0x0B16 el canal siguiente
+C 0x0B19 todos
+C 0x0B1C los que se pidieron parar mientras
+C 0x0B1F el estado
+C 0x0B22 bit 5: fundido?
+C 0x0B24 no
+C 0x0B26 E = acumulador (0x079F), D = el volumen de destino (0x07A0)
+C 0x0B2A la velocidad
+C 0x0B2D + el acumulador
+C 0x0B31 sin acarreo: aun no
+C 0x0B33 el volumen general
+C 0x0B36 el de destino?
+C 0x0B37 ya: no se mueve
+C 0x0B39 bit 4: hacia abajo?
+C 0x0B3B si
+C 0x0B3D no: + 1
+C 0x0B41 el de destino?
+C 0x0B42 no
+C 0x0B44 si: fundido acabado (prog2:110E)
+C 0x0B49 - 1
+C 0x0B4D el estado
+C 0x0B50 fuera: la interrupcion puede volver a entrar
+C 0x0B52 0x07E8: los chips
+C 0x0B56 sin FM: solo el PSG
+C 0x0B5C MSX-AUDIO?
+C 0x0B5E no: MSX-MUSIC
+C 0x0B61 la tabla de instrumentos
+C 0x0B62 D = canal
+C 0x0B64 E = el primer operador del canal
+C 0x0B66 los registros FM de cada canal
+C 0x0B6B DE' = la copia de 0xA0 (frecuencia)
+C 0x0B6E HL' = la copia de 0xB0 (bloque y tecla)
+C 0x0B71 6 canales (con percusion)
+C 0x0B73 9 sin percusion?
+C 0x0B77 9
+C 0x0B7A el instrumento del canal (0x07BD + canal)
+C 0x0B80 x 8
+C 0x0B83 del 0x10 en adelante...
+C 0x0B85 ... de la tabla apilada
+C 0x0B88 los primeros: la de prog2:1CA7
+C 0x0B8E la apilada
+C 0x0B90 + el instrumento x 8
+C 0x0B92 IY = sus 8 bytes
+C 0x0B94 el mismo que se puso (0x07C6 + canal)?
+C 0x0B97 si: solo el volumen y la nota
+C 0x0B9A el nuevo
+C 0x0B9D 0x20 + operador: modulador
+C 0x0BA2 byte 0
+C 0x0BAA 0x23 + operador: portador
+C 0x0BB1 byte 1
+C 0x0BB9 bit 5 del byte 3: el volumen va tambien al modulador
+C 0x0BBD si: su 0x40 lo pone el volumen
+C 0x0BC0 0x40 + operador: el nivel del modulador
+C 0x0BC5 byte 2
+C 0x0BCD (relleno)
+C 0x0BCF 0x60 + operador: ataque y caida del modulador
+C 0x0BD4 byte 4
+C 0x0BDC 0x63: los del portador
+C 0x0BE3 byte 5
+C 0x0BEB 0x80 + operador: sostenido y relajacion del modulador
+C 0x0BF2 byte 6
+C 0x0BF7 bit 5 de 0x07AB + canal: nota sostenida?
+C 0x0BFB byte 7: los del portador
+C 0x0BFE no
+C 0x0C01 si: relajacion 5
+C 0x0C06 0x83 + operador
+C 0x0C10 byte 3
+C 0x0C13 la realimentacion (bits 1-3)...
+C 0x0C14 bit 6: la conexion
+C 0x0C18 ... al bit 0
+C 0x0C1D 0xC0 + canal
+C 0x0C25 (espera)
+C 0x0C28 el 0xB0 del canal
+C 0x0C2B 0: callado
+C 0x0C2C no
+C 0x0C2F ya estaba callado?
+C 0x0C30 si: el canal siguiente
+C 0x0C34 volumen 15: el minimo
+C 0x0C38 0x43 + operador: el nivel del portador
+C 0x0C3F el volumen (0 = el mas alto)
+C 0x0C42 x 4
+C 0x0C44 15?
+C 0x0C46 no
+C 0x0C48 si: 0x3F, el silencio
+C 0x0C4B byte 3: la escala por tecla...
+C 0x0C4E ... bits 6-7
+C 0x0C50 + el nivel
+C 0x0C53 el modulador tambien?
+C 0x0C57 no
+C 0x0C5A byte 2
+C 0x0C5D su escala
+C 0x0C5F + el nivel
+C 0x0C61 0x40 + operador
+C 0x0C69 (espera)
+C 0x0C6D 0xA0: la frecuencia
+C 0x0C70 0xB0: bloque, tecla y bit 8
+C 0x0C73 el bit 7 de la frecuencia...
+C 0x0C74 ... al B (el registro del Y8950 lleva 10 bits)
+C 0x0C76 sin el...
+C 0x0C79 C = los 8 bits bajos
+C 0x0C7B DE' = la copia
+C 0x0C7C la misma?
+C 0x0C7D la nueva
+C 0x0C80 si: no se escribe
+C 0x0C83 0xA0 + canal
+C 0x0C8B (espera)
+C 0x0C91 el 0xB0
+C 0x0C93 el mismo de antes?
+C 0x0C94 si: el canal siguiente
+C 0x0C98 0xB0 + canal
+C 0x0C9E bit 7: soltar y golpear otra vez?
+C 0x0CA0 no
+C 0x0CA3 sin la tecla: suelta
+C 0x0CA7 bit 6: sostenido
+C 0x0CA9 la relajacion del portador
+C 0x0CAC no
+C 0x0CAE si: relajacion 5
+C 0x0CB4 sin los bits 6-7
+C 0x0CB7 a la copia
+C 0x0CB8 golpea
+C 0x0CBB 0x83 + operador
+C 0x0CC0 (espera)
+C 0x0CC9 la relajacion
+C 0x0CCC (espera)
+C 0x0CCE el canal siguiente
+C 0x0CD1 tal cual
+C 0x0CD3 sin los bits 6-7
+C 0x0CD6 a la copia
+C 0x0CD7 las copias...
+C 0x0CD9 ... y los registros del canal siguiente
+C 0x0CDC todos
+C 0x0CE0 el canal siguiente
+C 0x0CE1 y su operador: 0, 1, 2...
+C 0x0CE3 tras el 2...
+C 0x0CE8 ... el 8 (los operadores del Y8950 saltan de 3 en 3 y de 8 en 8)
+C 0x0CF0 tras el 10...
+C 0x0CF5 ... el 16
+C 0x0CFA la tabla
+C 0x0CFF la percusion sin golpes
+C 0x0D03 + profundidades
+C 0x0D07 con los golpes (0x07CF)
+C 0x0D0A distinta?
+C 0x0D0B no
+C 0x0D0E + profundidades
+C 0x0D10 (espera)
+C 0x0D14 golpea
+C 0x0D18 hay percusion?
+C 0x0D19 no: el PSG
+C 0x0D1C B = 3 registros desde 0x50
+C 0x0D1F los volumenes de la percusion (0x07BA)
+C 0x0D22 y su copia (0x07E3)
+C 0x0D25 el volumen
+C 0x0D26 el mismo?
+C 0x0D27 si: el siguiente
+C 0x0D29 0x53 + n
+C 0x0D2E los 4 bits bajos...
+C 0x0D30 ... x 4
+C 0x0D33 15?
+C 0x0D35 no
+C 0x0D37 si: el silencio
+C 0x0D3B el primero (0x50)?
+C 0x0D3F no: los 4 bits altos
+C 0x0D42 si: los bajos x 4
+C 0x0D47 los altos / 4
+C 0x0D4B 15?
+C 0x0D4F el silencio
+C 0x0D52 0x50 + n
+C 0x0D58 a la copia
+C 0x0D5A el siguiente
+C 0x0D5D los tres
+C 0x0D5F el PSG
+C 0x0D62 el instrumento propio
+C 0x0D65 por cambiar?
+C 0x0D67 no
+C 0x0D69 una vez
+C 0x0D6B su numero
+C 0x0D6F x 8
+C 0x0D72 + la tabla
+C 0x0D73 8 registros desde el 0
+C 0x0D76 el registro
+C 0x0D79 el valor
+C 0x0D7C el siguiente
+C 0x0D7E (espera)
+C 0x0D84 los 8
+C 0x0D86 HL = 0x1x de cada canal (frecuencia)
+C 0x0D89 DE = 0x2x (bloque y tecla)
+C 0x0D8C BC = 0x3x (instrumento y volumen)
+C 0x0D90 DE' = la copia del 0x1x
+C 0x0D93 HL' = la copia del 0x2x
+C 0x0D96 C' = canal
+C 0x0D98 6 canales
+C 0x0D9A 9 sin percusion?
+C 0x0DA0 0x30 + canal
+C 0x0DA6 el 0x2x
+C 0x0DA7 0: callado
+C 0x0DA8 no
+C 0x0DAA instrumento 1, volumen 15 (el minimo)
+C 0x0DAE 0
+C 0x0DAF los siguientes
+C 0x0DB3 ya estaba asi?
+C 0x0DB4 si
+C 0x0DB6 a la copia
+C 0x0DB7 0x20 + canal
+C 0x0DBC 0: suelta
+C 0x0DBF (espera)
+C 0x0DC4 los siguientes
+C 0x0DC7 las copias siguientes
+C 0x0DC9 el canal siguiente
+C 0x0DCA todos
+C 0x0DCC la percusion
+C 0x0DCF instrumento y volumen
+C 0x0DD3 el 0x2x
+C 0x0DD5 el mismo?
+C 0x0DD6 si: solo la frecuencia
+C 0x0DD9 bit 6: golpear otra vez?
+C 0x0DDC 0x20 + canal
+C 0x0DE3 no
+C 0x0DE5 si: primero sin la tecla
+C 0x0DE9 y con ella
+C 0x0DEB (espera)
+C 0x0DF3 sin los bits 5-6...
+C 0x0DF6 ... a la copia
+C 0x0DF7 la copia del 0x1x
+C 0x0DF9 la misma?
+C 0x0DFA si: el canal siguiente
+C 0x0DFE 0x10 + canal
+C 0x0E04 la frecuencia
+C 0x0E0A a la copia
+C 0x0E0D el canal siguiente
+C 0x0E0F todos
+C 0x0E16 la percusion sin golpes
+C 0x0E1C con los golpes
+C 0x0E1F distinta?
+C 0x0E20 no
+C 0x0E23 (espera)
+C 0x0E29 golpea
+C 0x0E2B hay percusion?
+C 0x0E2C no: el PSG
+C 0x0E2E 3 registros desde 0x36: los volumenes de la percusion
+C 0x0E31 los nuevos
+C 0x0E34 la copia
+C 0x0E37 el nuevo
+C 0x0E38 el mismo?
+C 0x0E39 si
+C 0x0E3C 0x36 + n
+C 0x0E42 a la copia
+C 0x0E43 el siguiente
+C 0x0E46 los tres
+C 0x0E48 los registros del PSG
+C 0x0E4B A = 0: el registro 0
+C 0x0E4C sin interrupciones
+C 0x0E4D el registro
+C 0x0E50 el valor
+C 0x0E53 con interrupciones
+C 0x0E55 el siguiente
+C 0x0E57 hasta el 10
+C 0x0E5C 0x079C: la forma de la envolvente
+C 0x0E5D 0: ninguna
+C 0x0E5E vuelve
+C 0x0E5F sin el bit 7...
+C 0x0E61 ... la siguiente vez no se repite
+C 0x0E64 con bit 7 solo el periodo
+C 0x0E67 el registro 13: la forma (la reinicia)
+C 0x0E6F el registro 11: el periodo
+C 0x0E77 el registro 12
+C 0x0E7E vuelve
+D 0x0E7F 0x0E81 espera_larga  push hl / pop hl que nadie ejecuta: la espera de prog2:0E81 tuvo dos vueltas
+C 0x0E81 el tiempo...
+C 0x0E82 ... para el chip FM
+C 0x0E83 vuelve
+C 0x0E84 el primero que se pidio parar
+C 0x0E88 si hay: lo corta (prog2:1948)
+C 0x0E8B el segundo
+C 0x0E8F si hay: lo corta
+C 0x0E93 ya no hay
+C 0x0E99 vuelve
+L 0x0E9A barrido  E' bit 7: +20 >= 0x40, de nota en nota (+20 - 0x40 notas cada cuadro, por las tablas de frecuencias); si no, la frecuencia se corre +20 bits a la derecha y se suma o resta
+C 0x0E9A la velocidad
+C 0x0E9D de nota en nota?
+C 0x0E9F no: por frecuencia
+C 0x0EA2 las notas por cuadro
+C 0x0EA4 en C
+C 0x0EA5 el estado
+C 0x0EA8 bit 7: nota nueva en este cuadro?
+C 0x0EAA no: un paso
+C 0x0EAC la nota
+C 0x0EAF silencio?
+C 0x0EB0 si: 0
+C 0x0EB2 + el transporte
+C 0x0EB5 la nota del barrido
+C 0x0EB8 vuelve
+C 0x0EB9 la nota del barrido
+C 0x0EBC 0: nada
+C 0x0EBD vuelve
+C 0x0EBF el sentido
+C 0x0EC2 bit 6: hacia arriba
+C 0x0EC4 hacia abajo
+C 0x0EC7 hacia arriba
+C 0x0EC8 0: silencio
+C 0x0ECA el instrumento FM
+C 0x0ECD 0: el PSG
+C 0x0ED1 FM: la tabla de prog2:1ACD...
+C 0x0ED4 ... de 0x60 notas
+C 0x0ED8 PSG: la de prog2:1B8D...
+C 0x0EDB ... de 0x78
+C 0x0EDD fuera de la tabla: silencio
+C 0x0EDF la nota nueva
+C 0x0EE2 x 2
+C 0x0EE6 + la tabla
+C 0x0EE7 su frecuencia
+C 0x0EEA a la del canal
+C 0x0EF0 vuelve
+C 0x0EF1 0
+C 0x0EF2 sin nota...
+C 0x0EF5 ... ni frecuencia
+C 0x0EFB vuelve
+C 0x0EFC la frecuencia
+C 0x0F02 en BC
+C 0x0F04 / 2...
+C 0x0F08 ... tantas veces como diga +20
+C 0x0F0D el sentido
+C 0x0F10 bit 6: resta
+C 0x0F12 suma
+C 0x0F14 pasa de 0x0FFF?
+C 0x0F16 no
+C 0x0F18 si: 0
+C 0x0F1B resta
+C 0x0F1E sin pasar de 0
+C 0x0F20 la frecuencia a 0
+C 0x0F23 la nueva
+C 0x0F29 vuelve
+L 0x0F2A siguiente  Lee la musica del canal desde +07/08: ordenes 0x80-0xAC (tabla prog2:0F51) hasta una nota (0x00-0x7F), un instrumento con su nota (0xC0-0xDD) o repetir la nota (0xDE-0xFF)
+C 0x0F2A por donde va
+C 0x0F33 el byte siguiente
+C 0x0F34 el byte
+C 0x0F36 0x00-0x7F: una nota
+C 0x0F3B 0xC0-0xFF: instrumento o repetir
+C 0x0F3E el parametro
+C 0x0F3F la vuelta: prog2:0F33, a leer otro
+C 0x0F43 la tabla de las ordenes
+C 0x0F48 (orden - 0x80) x 2
+C 0x0F4B la rutina
+C 0x0F4F A = el parametro
+C 0x0F50 a ella
+D 0x0F51 0x0FAB tabla_ordenes  Las rutinas de las ordenes 0x80-0xAC (2 bytes cada una); las dos ultimas, 0xAB y 0xAC, las pone la musica (prog2:17DA): codigo suyo
+L 0x0FAB orden_salta  0x80 nn nn: sigue en esa direccion
+C 0x0FAB el byte bajo
+C 0x0FAD el alto
+C 0x0FAF a DE
+C 0x0FB0 uno antes (prog2:0F33 suma uno)...
+C 0x0FB1 ... y sigue. Tambien la orden 0x8C: nada
+L 0x0FB2 orden_repite  0x81 n nn nn: resta 1 al contador +10 (+11 si n = 0x11); si no es 0 salta, si no sigue
+C 0x0FB2 la direccion
+C 0x0FB3 el segundo contador?
+C 0x0FB5 si
+C 0x0FB7 uno menos
+C 0x0FBB quedan: salta
+C 0x0FBE no: sigue
+C 0x0FC0 uno menos
+C 0x0FC4 quedan: salta
+C 0x0FC7 no: sigue
+L 0x0FC9 orden_fin_aviso  0x86: el canal acaba y deja su numero de sonido en 0x0789 (el juego lo lee por prog:0130)
+C 0x0FC9 el numero del sonido
+C 0x0FCC aviso
+L 0x0FCF orden_fin  0x82: el canal se para
+C 0x0FCF parado
+C 0x0FD3 sin la vuelta a prog2:0F33...
+C 0x0FD4 ... ni a prog2:0A9D
+C 0x0FD6 el canal siguiente
+L 0x0FD9 orden_vibrato  0x83 n: el vibrato n (prog2:1D9F; bit 7 al reves, bit 6 limitado)
+L 0x0FDD orden_envolvente  0x88 n: la envolvente n (prog2:1DDD)
+L 0x0FE1 orden_portamento  0x84 n: portamento a la velocidad n (0 lo quita)
+C 0x0FE1 0?
+C 0x0FE2 si: fuera
+C 0x0FE4 la velocidad
+C 0x0FE7 portamento
+C 0x0FEB sin nota: la siguiente empieza de golpe
+C 0x0FF0 sin portamento
+L 0x0FF5 orden_transporte  0x89 n: transporte + n (0x80 lo pone a 0)
+C 0x0FF5 0x80?
+C 0x0FF7 si
+C 0x0FF9 + el de ahora
+C 0x1000 a 0
+L 0x1005 orden_pon  0x8D n v: el byte +n del canal = v
+C 0x1005 n
+C 0x1006 el canal
+C 0x1009 + n
+C 0x100B v
+L 0x100E orden_1c  0x8E n: +1C = n (destino del portamento o paso del ruido)
+L 0x1012 orden_ruido  0x8F n: +1D (el periodo del ruido) + n, de 0 a 31; 0 lo pone a 0
+C 0x1012 0?
+C 0x1013 si: a 0
+C 0x1015 + el de ahora
+C 0x1018 0-31
+L 0x101E orden_estado  0x90 n: el estado del canal (+00) = n
+L 0x1022 orden_volumen_mas  0x8A n: volumen + n, de 0 a 15
+C 0x1022 el de ahora
+C 0x1025 hacia abajo?
+C 0x1026 no
+C 0x1029 + n (negativo)
+C 0x102A sin pasar de 0
+C 0x102C 0
+C 0x1031 + n
+C 0x1032 pasa de 15?
+C 0x1034 no
+C 0x1036 15
+C 0x1038 0x87 n: el volumen = n (y el final de 0x8A)
+L 0x103C orden_para  0xAA n: pide parar el sonido n en el cuadro (0x078B, o 0x078C si ya hay uno)
+C 0x103C n
+C 0x103D el primer hueco
+C 0x1040 libre?
+C 0x1041 no
+C 0x1044 n
+C 0x1048 el segundo
+C 0x104B libre?
+C 0x104C no: se pierde
+C 0x104F n
+L 0x1053 orden_aviso  0x91 n: 0x0789 |= n (avisos para el juego)
+C 0x1056 + n
+L 0x1059 orden_tabla  0x9C n nn nn: transporte + la tabla nn[n - contador +10] (un arpegio que cambia en cada vuelta)
+C 0x1059 n - el contador
+C 0x105D la tabla
+C 0x1063 + el indice
+C 0x1064 el valor
+C 0x1065 + el transporte
+L 0x106C orden_rampa  0x93 n v: rampa de volumen hasta n (bits 0-3; bit 7 hacia abajo) a la velocidad v (0 la quita)
+C 0x106C las banderas
+C 0x106F sin acabar
+C 0x1071 hacia arriba
+C 0x1073 bit 7?
+C 0x1074 no
+C 0x1077 hacia abajo
+C 0x1079 el destino
+C 0x107E la velocidad
+C 0x1083 el acumulador a 0
+C 0x1086 rampa
+C 0x1088 velocidad 0?
+C 0x1089 no
+C 0x108B si: sin rampa
+L 0x1091 orden_barrido  0x94 n: barrido a la velocidad n (bits 0-6; bit 7 el sentido); 0 lo quita. Tambien desde los instrumentos (prog2:127D)
+C 0x1091 las banderas
+C 0x1094 un sentido
+C 0x1096 bit 7?
+C 0x1097 no
+C 0x109A el otro
+C 0x109C barrido
+C 0x109E la velocidad
+C 0x10A0 0: sin barrido
+C 0x10A9 sin barrido
+L 0x10AD orden_si_rampa  0x95 nn nn: salta si la rampa de volumen no ha acabado
+C 0x10AD acabada?
+C 0x10B1 no: salta
+C 0x10B4 si: sigue
+L 0x10B6 orden_si_otra_vez  0x9E nn nn: salta si el sonido se volvio a pedir mientras sonaba
+C 0x10B6 otra vez?
+C 0x10BA si: salta
+C 0x10BD no: sigue
+L 0x10BF orden_si_fm  0xA1 nn nn: salta si hay FM
+C 0x10BF los chips
+C 0x10C4 FM: salta
+C 0x10C7 no: sigue
+L 0x10C9 orden_si_psg  0xA2 nn nn: salta si no hay FM
+C 0x10C9 los chips
+C 0x10CE sin FM: salta
+L 0x10D3 orden_si_no_audio  0x85 nn nn: salta si no es el MSX-AUDIO
+C 0x10D3 los chips
+C 0x10D6 MSX-AUDIO?
+C 0x10D8 no: salta
+C 0x10DB si: sigue
+L 0x10DD orden_tempo  0x96 n: el tempo (+05)
+L 0x10E1 orden_ligado  0x99: cambia el ligado (bit 4 del estado); sin parametro
+C 0x10E1 el estado
+C 0x10E4 el bit 4, al reves
+C 0x10E9 sin parametro
+L 0x10EB orden_llama  0x9A nn nn: subrutina (un nivel; la vuelta en +26/27)
+C 0x10EB el byte bajo
+C 0x10ED el alto
+C 0x10EE donde volver
+C 0x10F6 uno antes
+L 0x10F8 orden_vuelve  0x9B: vuelve de la subrutina
+L 0x10FF orden_canal  0x98 n: el canal del chip (+06) = n
+L 0x1103 orden_staccato  0x9D n: la nota se suelta a los n cuadros (+15)
+L 0x1107 orden_fundido  0x9F c v s g: fundido de los canales de c (bits 4-7 el primero, 0-3 cuantos mas) hasta v (bit 7 hacia abajo) a la velocidad s, desde g (si no es negativo); 0x9F 0xFF lo quita
+C 0x1107 el estado
+C 0x110A 0xFF?
+C 0x110C no: uno nuevo
+C 0x110E sin fundido
+C 0x1110 el volumen general, al maximo
+C 0x1118 el +0B del primer canal
+C 0x111B los 13
+C 0x111D sin el fundido
+C 0x1123 vuelve
+C 0x1124 c
+C 0x1126 v
+C 0x1128 el destino
+C 0x112D hacia arriba
+C 0x112F fundido
+C 0x1131 bit 7?
+C 0x1133 no
+C 0x1135 hacia abajo
+C 0x1137 el acumulador a 0
+C 0x113B s
+C 0x113D la velocidad
+C 0x1140 g
+C 0x1142 negativo?
+C 0x1143 si: desde el de ahora
+C 0x1146 desde g
+C 0x114A c
+C 0x114B cuantos mas
+C 0x114E el primero...
+C 0x1152 ... x 2
+C 0x1157 la tabla de los canales
+C 0x115B el primero
+C 0x115E su +0B
+C 0x1162 0x28
+C 0x1165 con el fundido
+C 0x1167 el siguiente
+C 0x1169 todos
+L 0x116E orden_afina  0x97 n: afinacion + n (+21)
+L 0x1175 orden_segunda_voz  0xA0 n i d s: una segunda voz en otro canal, a n de volumen, con el instrumento i, d de desafinado y s de desplazamiento (prog2:156D); 0xA0 0 la quita
+C 0x1175 0?
+C 0x1176 no
+C 0x1178 sin segunda voz
+C 0x117D con segunda voz
+C 0x1181 sus 4 bytes, aqui mismo
+C 0x1187 saltados
+L 0x118B orden_ritmo  0x92 n: con FM, n = 6 vuelve la percusion; otro, 9 canales de melodia sin percusion
+C 0x118B los chips
+C 0x1190 sin FM: nada
+C 0x1191 6?
+C 0x1193 si: la percusion
+C 0x1195 ya sin percusion?
+C 0x1197 si: nada
+C 0x1198 9 canales
+C 0x119A 0x16: los registros de los canales 6-8 del OPLL
+C 0x119E sus volumenes...
+C 0x11A4 ... al minimo
+C 0x11A7 MSX-AUDIO?
+C 0x11A9 no
+C 0x11AB 0xA6: los suyos
+C 0x11AE las copias
+C 0x11B4 3 canales
+C 0x11B6 a 0 (prog2:18C4)
+C 0x11BB sin golpes
+C 0x11BF con percusion ya?
+C 0x11C1 si: nada
+C 0x11C2 con percusion
+C 0x11C5 sus registros (prog2:184C)
+C 0x11C9 0x20: el modo percusion
+L 0x11CF orden_instrumento  0xA3 n: con FM, el instrumento n (+09)
+C 0x11CF los chips
+C 0x11D4 sin FM: nada
+L 0x11DA orden_fm_extra  0xA4 n: +0A = n (bit 5 sostenido; 0-7 el golpe de percusion)
+L 0x11DE orden_salta_si_fm  0xA5: con FM se salta los dos bytes siguientes; sin FM no hace nada
+C 0x11DE los chips
+C 0x11E2 sin FM
+C 0x11E5 saltados
+C 0x11E7 sin parametro
+L 0x11E9 orden_salta_si_psg  0xA6: sin FM se salta los dos bytes siguientes
+C 0x11E9 los chips
+C 0x11ED sin FM: saltados
+C 0x11F0 con FM: sin parametro
+L 0x11F2 orden_si_canal  0xA7 n: si no va por el canal n del chip, se salta los dos bytes siguientes
+C 0x11F2 el canal
+C 0x11F5 si: sigue
+C 0x11F7 no: saltados
+L 0x11FA orden_salta_canal  0xA8 n nn nn: salta si va por el canal n del chip
+C 0x11FB el canal
+C 0x11FF si: salta
+C 0x1202 no: sigue
+L 0x1204 orden_envolvente_psg  0xA9 f pp pp: la envolvente del PSG con la forma f y el periodo pp; 0xA9 0 e: la quita y pone la envolvente e
+C 0x1204 0?
+C 0x1205 si: fuera
+C 0x1208 la forma
+C 0x120B con la del PSG
+C 0x1210 el periodo
+C 0x121A sin la del PSG
+C 0x121F la de la tabla
+L 0x1225 repite_nota  0xDE-0xFF: la misma nota otra vez; el byte es ya su duracion
+C 0x1225 la nota de antes
+C 0x1228 sin avanzar: el byte es la duracion
+L 0x122B instrumento_nota  0xC0-0xDD: el instrumento (0xC0 + n) de prog2:1D3F (PSG) o prog2:1D67 (FM), 8 bytes: +09, +02, vibrato o barrido, ruido y tono/ruido, y su nota
+C 0x122B 0xDE en adelante...
+C 0x122D ... repetir
+C 0x1230 n
+C 0x1232 (no pasa)
+C 0x1234 x 8
+C 0x123A el instrumento FM
+C 0x123D 0: el PSG
+C 0x1240 FM: la tabla de prog2:1D67
+C 0x1246 PSG: la de prog2:1D3F
+C 0x1249 + n x 8
+C 0x124A byte 0
+C 0x124B el instrumento FM
+C 0x124E byte 1
+C 0x124F la envolvente
+C 0x1253 byte 2
+C 0x1255 en C
+C 0x1256 byte 3
+C 0x1258 en B
+C 0x1259 bits 0-4...
+C 0x125B ... el periodo del ruido
+C 0x125E ... y +0A
+C 0x1261 bits 5-6...
+C 0x1264 ... a los bits 0-1
+C 0x1268 el estado
+C 0x126B sin tono ni ruido
+C 0x126D + los suyos
+C 0x1271 bit 7: el byte 2 es un barrido?
+C 0x1273 si
+C 0x1275 no: sin barrido
+C 0x127C el barrido
+C 0x127D (prog2:1091)
+C 0x1280 sin vibrato
+C 0x1282 el vibrato (o 0)
+C 0x1285 byte 4
+C 0x1286 la nota
+C 0x1287 el byte siguiente: la duracion
+L 0x1288 nota  Toca la nota A: su frecuencia (prog2:1326), el portamento, la duracion (0xDE-0xFF) y el golpe; guarda por donde va
+C 0x1288 la nota, aparte
+C 0x1289 la de antes
+C 0x128C silencio?
+C 0x128D la nueva otra vez (y en la otra, si la de antes era silencio)
+C 0x128E la nueva
+C 0x1291 BC = su frecuencia
+C 0x1297 silencio?
+C 0x1298 si
+C 0x129A portamento?
+C 0x129E no
+C 0x12A0 si: la frecuencia es el destino
+C 0x12A6 la de antes era silencio?
+C 0x12A7 si: de golpe
+C 0x12AB no: se desliza desde la de ahora
+C 0x12AF la frecuencia
+C 0x12B5 la tabla de duraciones
+C 0x12B8 el byte siguiente
+C 0x12B9 0xEF?
+C 0x12BB menos: 0xDE-0xEE
+C 0x12BE mas: 0xF0-0xFF
+C 0x12C1 0xEF: la nota suena...
+C 0x12C2 ... lo que diga el byte siguiente
+C 0x12C6 0xF0-0xFF: la de la tabla
+C 0x12CC cuanto suena (staccato)
+C 0x12D0 + el byte siguiente: lo que calla
+C 0x12D2 la duracion
+C 0x12D9 - 0xDE
+C 0x12DB 0xDE: la duracion en el byte siguiente
+C 0x12DD 0xDF-0xEE: la de la tabla
+C 0x12E0 menos: la misma duracion de antes (el byte es lo siguiente)
+C 0x12EE la duracion
+C 0x12F1 el estado del motor
+C 0x12F5 la nota empieza
+C 0x12F8 y el vibrato
+C 0x12FB la de antes era silencio?
+C 0x12FC si: golpe
+C 0x12FE ligado?
+C 0x1302 si: sin golpe
+C 0x1304 la envolvente desde el principio
+C 0x1308 la nota suena
+C 0x130C bit 6: golpe en este cuadro
+C 0x130E ya no callado
+C 0x1312 bit 7: nota nueva en este cuadro
+C 0x1314 por donde va
+C 0x131B D' = estado
+C 0x131E E' = +0B
+C 0x1321 C' = +0C
+C 0x1325 vuelve
+L 0x1326 frecuencia  BC = la frecuencia de la nota A (+ transporte; tabla FM prog2:1ACD o PSG prog2:1B8D) + la afinacion; con el bit 3 del estado, la nota es el periodo del ruido
+C 0x1326 silencio: 0
+C 0x132A vuelve
+C 0x132B ruido?
+C 0x132F si
+C 0x1331 + el transporte
+C 0x1334 x 2
+C 0x1336 el instrumento FM
+C 0x1339 0: PSG
+C 0x133C FM
+C 0x1342 PSG
+C 0x1345 + la nota x 2
+C 0x1346 la frecuencia
+C 0x1349 la afinacion
+C 0x134C 0: nada
+C 0x134D vuelve
+C 0x1350 positiva?
+C 0x1353 negativa: H = 0xFF
+C 0x1355 + la frecuencia
+C 0x1358 vuelve
+C 0x1359 C = la nota
+C 0x135A + el transporte
+C 0x135B - 1
+C 0x135E el periodo del ruido
+C 0x1361 vuelve
+L 0x1362 paso_envolvente  La envolvente A/2 de la tabla prog2:1DDD (0-15 por cuadro; 0x80 se queda, 0x81 n vuelve n atras, 0x82 desde el principio, 0x83 se queda mientras suena, 0x84 n vuelve mientras suena) al volumen: 0x07EA = valor + volumen - 15
+C 0x1362 la tabla de envolventes
+C 0x1368 + A
+C 0x1369 la envolvente
+C 0x136D el paso
+C 0x1371 el valor
+C 0x1373 0-15
+C 0x1376 0x80?
+C 0x1378 no: las otras marcas
+C 0x137A se queda...
+C 0x137B ... en el de antes, sin avanzar
+C 0x137F las marcas (prog2:1393)
+C 0x1382 el paso siguiente
+C 0x1386 + el volumen
+C 0x1389 - 15
+C 0x138E menos de 0: 0
+C 0x138F el volumen de salida
+C 0x1392 vuelve
+L 0x1393 marcas  Las marcas 0x81-0x84 de envolventes y vibratos: HL al valor y C al paso que toca
+C 0x1393 0x81?
+C 0x1395 no
+C 0x1398 n
+C 0x1399 el paso
+C 0x139B n atras
+C 0x13A0 el valor
+C 0x13A1 vuelve
+C 0x13A2 0x82?
+C 0x13A4 no
+C 0x13A7 al principio
+C 0x13A9 el primero
+C 0x13AA paso 0
+C 0x13AC vuelve
+C 0x13AD 0x83?
+C 0x13AF no
+C 0x13B3 la nota suena?
+C 0x13B6 no: sigue
+C 0x13B8 si: se queda en el de antes
+C 0x13BB vuelve
+C 0x13BC el siguiente
+C 0x13BF vuelve
+C 0x13C0 0x84: la nota suena?
+C 0x13C4 si: n atras
+C 0x13C6 no: se salta la marca y la n
+C 0x13CB vuelve
+L 0x13CC paso_vibrato  El vibrato A/2 de la tabla prog2:1D9F (desplazamientos con signo por cuadro, marcas 0x81-0x84) a la frecuencia; bit 7 de +03 al reves, bit 6 sin cambiar el byte alto
+C 0x13CC la tabla de vibratos
+C 0x13D2 + A
+C 0x13D3 el vibrato
+C 0x13D7 el paso
+C 0x13DB el valor
+C 0x13DD positivo: tal cual
+C 0x13E0 0x81-0x84?
+C 0x13E2 no: negativo tal cual
+C 0x13E5 las marcas
+C 0x13E8 el paso siguiente
+C 0x13EC +03
+C 0x13EF bit 7?
+C 0x13F1 no
+C 0x13F4 si: al reves
+C 0x13F6 0?
+C 0x13F7 vuelve
+C 0x13F8 BC = con signo
+C 0x13FF la frecuencia
+C 0x1405 0?
+C 0x1407 si: nada
+C 0x1408 el byte alto
+C 0x1409 - el desplazamiento
+C 0x140B sin cambiar el byte alto?
+C 0x140D no: tal cual
+C 0x1410 cambio?
+C 0x1411 no
+C 0x1413 se paso hacia abajo?
+C 0x1415 no
+C 0x1417 si: 0xFF
+C 0x141B vuelve
+C 0x141C 0
+C 0x1420 vuelve
+C 0x1421 la nueva
+C 0x1427 vuelve
+L 0x1428 paso_portamento  La frecuencia hacia el destino +1C/1D a +20 por cuadro, sin pasarse; con FM el byte alto es el bloque: al salir del byte bajo cambia de bloque (H +/- 2)
+C 0x1428 la frecuencia
+C 0x142E 0?
+C 0x1430 si: nada
+C 0x1431 el destino
+C 0x1437 FM?
+C 0x143B si
+C 0x143F comparada
+C 0x1442 ya: nada
+C 0x1443 por debajo
+C 0x1445 por encima: - la velocidad
+C 0x1450 + la velocidad
+C 0x1458 se paso?
+C 0x145D no
+C 0x145F no
+C 0x1461 si: el destino
+C 0x1467 vuelve
+C 0x1468 se paso?
+C 0x146D si: el destino
+C 0x146F la nueva
+C 0x1475 vuelve
+C 0x1476 FM: el mismo bloque?
+C 0x1478 no
+C 0x147A el byte bajo
+C 0x147B el mismo?
+C 0x147C ya
+C 0x147E por debajo
+C 0x1480 - la velocidad
+C 0x1483 se salio
+C 0x1485 se paso?
+C 0x1486 no
+C 0x1488 el destino
+C 0x148B vuelve
+C 0x148C + la velocidad
+C 0x148F se salio
+C 0x1491 se paso?
+C 0x1492 si
+C 0x1494 la nueva
+C 0x1497 vuelve
+C 0x1498 otro bloque
+C 0x1499 por debajo?
+C 0x149B - la velocidad
+C 0x14A0 sin salir del byte
+C 0x14A2 al bloque de abajo...
+C 0x14A6 ... (H - 2)
+C 0x14A8 el del destino?
+C 0x14AC no
+C 0x14AE si: comparar el byte bajo
+C 0x14B2 + la velocidad
+C 0x14B5 sin salir del byte
+C 0x14B7 al bloque de arriba...
+C 0x14BA ... (H + 2)
+C 0x14BE el del destino?
+C 0x14C1 si: comparar
+C 0x14C3 el byte bajo
+C 0x14C6 vuelve
+L 0x14C7 paso_ruido  Percusion: el periodo del ruido +1D cambia +1C cada cuadro; con +1C negativo sigue a la frecuencia (bits 2-6)
+C 0x14C7 el paso
+C 0x14CA 0?
+C 0x14CB vuelve
+C 0x14CC negativo?
+C 0x14CF + el periodo
+C 0x14D5 vuelve
+C 0x14D6 la frecuencia
+C 0x14D9 / 4
+C 0x14DB 0-31
+C 0x14DD el periodo
+C 0x14E0 vuelve
+L 0x14E1 salidas_a_cero  Al empezar cada cuadro (y si un canal manda, bit 5): el PSG con los tonos y sin ruido, sin volumen ni envolvente; con FM las teclas sueltas y la percusion callada
+C 0x14E1 R#7: tonos si, ruido no
+C 0x14E7 los volumenes A, B, C...
+C 0x14F0 ... y la envolvente
+C 0x14F3 los chips
+C 0x14F7 sin FM: ya
+C 0x14F8 con percusion?
+C 0x14FC 0x20 (el modo percusion) o 0
+C 0x14FE sin golpes
+C 0x1505 los 0x2x de los 9 canales: sueltos
+C 0x1520 0xFF
+C 0x1521 los volumenes de la percusion: al minimo
+C 0x152A vuelve
+L 0x152B salida  La nota del canal a sus registros: el volumen (con el fundido), la segunda voz (+22/23) y prog2:15FD
+C 0x152C el estado
+C 0x152E en B
+C 0x152F manda?
+C 0x1531 si: borra lo de los canales de antes
+C 0x1535 las banderas
+C 0x1536 callado?
+C 0x1539 si: nada
+C 0x153A con el fundido?
+C 0x153C no
+C 0x153E E = el volumen general
+C 0x1542 el de salida
+C 0x1545 con la envolvente del PSG?
+C 0x1547 no
+C 0x1549 el general
+C 0x154C al maximo?
+C 0x154E no: callado
+C 0x1551 si: tal cual
+C 0x1554 + el general
+C 0x1555 - 15
+C 0x1559 0
+C 0x155A el de salida
+C 0x155D DE = la frecuencia
+C 0x1563 C = el canal del chip
+C 0x1567 segunda voz?
+C 0x156A no: a los registros
+C 0x156D la nota
+C 0x1570 silencio?
+C 0x1571 vuelve
+C 0x1572 estado y canal
+C 0x1573 el instrumento
+C 0x1576 y el volumen
+C 0x157A guardados
+C 0x157B los 4 bytes de la segunda voz
+C 0x1582 su volumen
+C 0x1584 positivo: la primera con el volumen de salida
+C 0x1588 con el fundido?
+C 0x158B negativo: la primera con el volumen del canal...
+C 0x1591 ... y el general
+C 0x1595 - 15
+C 0x159A 0
+C 0x159F la primera voz
+C 0x15A3 los 4 bytes
+C 0x15A4 el instrumento y el volumen
+C 0x15A5 su volumen
+C 0x15A6 + el de salida
+C 0x15A9 - 15
+C 0x15AD 0
+C 0x15AE el de la segunda
+C 0x15B2 su instrumento
+C 0x15B7 C = el desafinado
+C 0x15B9 FM?
+C 0x15BA el desplazamiento
+C 0x15BB si
+C 0x15BE PSG: bits 4-7, octavas
+C 0x15C0 ninguna
+C 0x15C2 negativas: hacia abajo
+C 0x15C5 el periodo / 2: una octava arriba
+C 0x15D0 el periodo x 2: una octava abajo
+C 0x15DB FM: bits 4-7...
+C 0x15E0 ... al bloque (el byte alto)
+C 0x15E4 el instrumento de la primera
+C 0x15E7 desafinado negativo?
+C 0x15E9 no
+C 0x15EC + el desafinado
+C 0x15EF estado y canal
+C 0x15F1 bits 0-3: el canal de la segunda
+C 0x15F5 la segunda voz
+C 0x15F9 el instrumento de la primera otra vez
+C 0x15FC vuelve
+L 0x15FD a_registros  DE (frecuencia) y 0x07EA (volumen) al canal C: con +09 = 0 al PSG (prog2:170B); con FM a 0x07A2/AB/B4 + C, o a la percusion
+C 0x15FD el instrumento FM
+C 0x1600 0: PSG
+C 0x1604 con tono?
+C 0x1606 no: solo la percusion
+C 0x1609 los registros FM
+C 0x160E + el canal
+C 0x160F de 9 en 9
+C 0x1611 frecuencia 0?
+C 0x1613 no
+C 0x1615 0x07AB + canal
+C 0x1616 suelto
+C 0x1618 0x07B4 + canal
+C 0x1619 al minimo
+C 0x161E el byte bajo: 0x07A2 + canal
+C 0x1620 sostenido?
+C 0x1625 + bloque
+C 0x1626 + 0x80: en uso
+C 0x1629 la nota suena?
+C 0x162C no
+C 0x162E tecla
+C 0x1630 0x07AB + canal
+C 0x1631 el estado del motor
+C 0x1634 nota nueva...
+C 0x1638 ... con golpe?
+C 0x163C si: soltar y golpear (bit 6)
+C 0x163E 0x07B4 + canal
+C 0x163F los chips
+C 0x1642 MSX-AUDIO?
+C 0x1644 no
+C 0x1648 0x07BD + canal...
+C 0x1649 ... el instrumento
+C 0x164E C = 0
+C 0x1652 MSX-MUSIC: el instrumento
+C 0x1656 de los 15 de la ROM?
+C 0x1658 si
+C 0x165A no: el 0, el propio
+C 0x165B a los bits 4-7
+C 0x1660 de la ROM: listo
+C 0x1662 el propio de ahora
+C 0x1665 el mismo?
+C 0x1666 si
+C 0x1668 no: cambiarlo...
+C 0x166B ... en el cuadro (prog2:0D62)
+C 0x166E el volumen
+C 0x1671 al reves (0 el mas alto)
+C 0x1673 + el instrumento
+C 0x1674 0x07B4 + canal
+C 0x1676 percusion?
+C 0x1679 no: ya
+C 0x167A +0A
+C 0x167D el golpe
+C 0x167F 5-7: el ruido del PSG
+C 0x1683 0-4: de la percusion FM
+C 0x1685 el canal del PSG
+C 0x1688 frecuencia 0?
+C 0x168A no
+C 0x168C callado
+C 0x1692 sin tono
+C 0x1695 con ruido
+C 0x1698 el golpe
+C 0x1699 su bit (prog2:1706)
+C 0x169D frecuencia 0?
+C 0x169F no
+C 0x16A1 sin el
+C 0x16A4 volumen al minimo
+C 0x16A9 el bit...
+C 0x16AA ... al reves
+C 0x16AD sin el...
+C 0x16B1 ... en los dos
+C 0x16B7 vuelve
+C 0x16B9 la nota suena?
+C 0x16BC si
+C 0x16BE no: sin el
+C 0x16C4 con el golpe
+C 0x16CB nota nueva?
+C 0x16D0 si: solo en 0x07CF (suelta y golpea)
+C 0x16D2 no: tambien sin soltar
+C 0x16D9 el volumen
+C 0x16DC al reves
+C 0x16DF los volumenes de la percusion
+C 0x16E2 el golpe
+C 0x16E3 platillo o tom?
+C 0x16E5 no
+C 0x16E7 0x07BC
+C 0x16E8 caja o charles?
+C 0x16EA no: bombo
+C 0x16EC 0x07BB
+C 0x16EE par: los 4 bits bajos
+C 0x16F5 + el volumen
+C 0x16F7 vuelve
+C 0x16F8 impar: los altos
+C 0x16FB x 16
+C 0x1703 + el volumen
+C 0x1705 vuelve
+D 0x1706 0x170B golpes_ritmo  El bit de cada golpe en el registro de la percusion: 0x10 bombo, 0x08 caja, 0x01 charles, 0x02 platillo, 0x04 tom
+C 0x170B frecuencia 0?
+C 0x170D no
+C 0x1710 respeta lo de otro?
+C 0x1713 si: nada
+C 0x1714 callado
+C 0x171A el volumen
+C 0x171E con volumen
+C 0x1721 sin volumen: respeta lo de otro?
+C 0x1724 si: nada
+C 0x1725 con la envolvente del PSG?
+C 0x1727 no
+C 0x172A la nota suena?
+C 0x172E no: callado
+C 0x1730 la forma que suena
+C 0x1733 la suya?
+C 0x1738 no
+C 0x173A de que sonido es
+C 0x173D de este?
+C 0x1740 la suya
+C 0x1743 no
+C 0x1745 bit 7: la toma siempre
+C 0x174A nota nueva?
+C 0x174F si: la toma
+C 0x1752 no: la deja
+C 0x1755 la suya
+C 0x1758 bit 7: la toma siempre
+C 0x175F nota nueva?
+C 0x1764 si: la toma
+C 0x1767 no: el canal se calla (la envolvente es de otro)
+C 0x176B vuelve
+C 0x176C la forma
+C 0x176F el periodo
+C 0x177B de que sonido
+C 0x1781 con tono?
+C 0x1783 si
+C 0x1785 no: periodo 0
+C 0x1788 con ruido?
+C 0x178C si
+C 0x178E sin ruido: su bit de R#7 a 1
+C 0x1791 + el canal
+C 0x1792 R#7
+C 0x1799 el periodo del ruido
+C 0x179C R#6
+C 0x179F con ruido: su bit de R#7 a 0
+C 0x17A2 + el canal
+C 0x17A3 R#7
+C 0x17A7 R#7, aparte
+C 0x17A8 el volumen del canal (R#8-10)
+C 0x17AC ya lo puso otro?
+C 0x17AE el volumen
+C 0x17B1 no
+C 0x17B4 respeta...
+C 0x17B7 no
+C 0x17BA ... del todo?
+C 0x17BD no
+C 0x17BF si: solo el volumen
+C 0x17C1 y R#7
+C 0x17C4 vuelve
+C 0x17C5 el volumen
+C 0x17C6 los registros del tono
+C 0x17C9 canal x 2
+C 0x17CC el periodo
+C 0x17D0 R#7
+C 0x17D3 vuelve
+D 0x17D4 0x17D7 ruido_si  R#7 and esto: el ruido del canal A, B o C encendido
+D 0x17D7 0x17DA ruido_no  R#7 or esto: el ruido apagado
+D 0x17DA 0x17EE operandos_musica  Los 10 sitios del motor que pone cada musica (prog2:1802 con A = 3): sonidos (19DB), envolventes (1363), vibratos (13CD), duraciones (12B6), instrumentos PSG (1247) y FM (1241), las ordenes 0xAB y 0xAC (0FA7/0FA9), instrumentos del chip FM (0B5A) y su puesta en marcha (184D)
+D 0x17EE 0x1802 operandos_fabrica  Lo que ponen si la musica trae 0 (o con A = 1): las tablas del propio motor (0xAB y 0xAC a prog2:1D8F, datos: no se usan)
+L 0x1802 pon_musica  prog:012A. A bit 0 = 0: A son los chips (0 PSG, 0x80 MSX-MUSIC, 0xA0 MSX-AUDIO; bit 6 sin percusion) y los pone en marcha; A = 1: las tablas de fabrica; A = 3: las de la musica que empieza en HL (10 palabras)
+C 0x1802 bit 0: tablas?
+C 0x1804 no: los chips
+C 0x1806 bit 1: las de HL?
+C 0x1808 si
+C 0x180A no: las de fabrica
+C 0x180D las de fabrica, por si la musica trae 0
+C 0x1811 C = 0
+C 0x1814 la lista de sitios
+C 0x1817 + C
+C 0x1818 el sitio
+C 0x181D la palabra de la musica
+C 0x1821 0?
+C 0x1823 la de fabrica
+C 0x1825 no: la de la musica
+C 0x1827 si: la de fabrica
+C 0x182D DE = la palabra
+C 0x182E al sitio
+C 0x1831 el siguiente
+C 0x1835 los 10
+C 0x1839 los chips de antes
+C 0x183C los chips
+C 0x1840 ninguno FM: a callar
+C 0x1843 9 pares
+C 0x1845 con percusion?
+C 0x1847 si: sus registros
+C 0x184A los canales FM a cero
+L 0x184C pon_percusion  Las frecuencias de los canales de la percusion (6 pares de prog2:1C7F para el OPLL, de prog2:1C8B para el Y8950) y, en el Y8950, los 6 operadores (prog2:1C97)
+C 0x184C la tabla
+C 0x184F 6 pares, al OPLL (0x7C)
+C 0x1852 MSX-AUDIO?
+C 0x1854 no
+C 0x1856 la suya: 12 bytes despues
+C 0x185A al Y8950 (0xC0)
+C 0x185C el registro
+C 0x1861 el valor
+C 0x1869 los 6
+C 0x186B OPLL?
+C 0x186E si: los volumenes
+C 0x1870 0x30: multiplicador...
+C 0x1872 ... + operador
+C 0x187A (espera)
+C 0x187E 0x30, 0x50, 0x70, 0x90
+C 0x1882 los cuatro?
+C 0x1886 el operador siguiente
+C 0x1888 los 6 (0x10-0x15)
+C 0x188C 0xFF
+C 0x188F las copias de los volumenes de la percusion
+C 0x1895 vuelve
+C 0x1896 los 3 volumenes de la percusion del OPLL (0x36-0x38)
+C 0x1899 su copia
+C 0x189F al minimo
+C 0x18A4 el siguiente
+C 0x18A9 los 3
+C 0x18AB B = 6
+C 0x18AD vuelve
+C 0x18AE las frecuencias a 0
+C 0x18B1 y el resto
+L 0x18B3 frecuencias_a_cero  Los registros de frecuencia de los B canales a 0 (0xA0 del Y8950 o 0x10 del OPLL), y sus copias
+C 0x18B3 los chips
+C 0x18B8 0xA0
+C 0x18BA MSX-AUDIO
+C 0x18BC 0x10
+C 0x18BE las copias
+C 0x18C4 el registro
+C 0x18C5 del Y8950 (desde 0xA0)?
+C 0x18C7 no
+C 0x18CC 0
+C 0x18D3 0
+C 0x18D6 la copia del byte bajo
+C 0x18D7 y la del alto: 0xFF, distinta
+C 0x18DB el siguiente
+C 0x18DC (espera)
+C 0x18DF todos
+C 0x18E1 vuelve
+C 0x18E2 los chips
+C 0x18E5 MSX-AUDIO?
+C 0x18E7 no
+C 0x18E9 los instrumentos de cada canal...
+C 0x18EF 18 bytes
+C 0x18F2 ... a 0xFF: distintos, se escribiran
+C 0x18F6 el registro 1 del Y8950
+C 0x18FA 0
+C 0x18FE sin instrumento propio
+C 0x1902 el estado del motor
+C 0x1905 sin envolvente del PSG
+C 0x1908 0xFF
+C 0x1909 en 0x0797
+L 0x190C calla  prog:0124: para los 14 canales, quita el fundido y lo vuelca a los chips
+C 0x190E el primer canal
+C 0x1912 0x28
+C 0x1915 los 14
+C 0x1917 0
+C 0x1918 parado
+C 0x1921 el estado
+C 0x1924 sin fundido
+C 0x1929 el volumen general al maximo
+C 0x192F ninguno por parar
+C 0x1935 sin interrupciones
+C 0x1936 las salidas a cero
+C 0x193D a los chips
+C 0x1944 los chips
+C 0x1947 vuelve
+L 0x1948 suena  prog:012D: arranca el sonido A (prog2:19D5) sin interrupciones
+C 0x194D sin interrupciones
+C 0x194E arranca
+C 0x1951 con interrupciones
+C 0x1957 vuelve
+L 0x1958 fundido  prog:0127: fundido de los B primeros canales a la velocidad A; C = el volumen de destino (bit 7 hacia abajo, desde 15; si no, desde 0)
+C 0x1958 sin interrupciones
+C 0x195D la velocidad
+C 0x1961 el acumulador a 0
+C 0x1964 el primer canal
+C 0x1969 suena?
+C 0x196E no
+C 0x1970 junta sus banderas de antes
+C 0x1973 con el fundido
+C 0x1977 0x28
+C 0x197A el siguiente
+C 0x197C los B
+C 0x1980 las banderas juntadas
+C 0x1981 el estado
+C 0x1984 bit 7: hacia abajo?
+C 0x1988 si
+C 0x198A hacia arriba
+C 0x198D el destino
+C 0x1990 desde 0
+C 0x1994 hacia abajo
+C 0x1997 el destino
+C 0x199A desde 15
+C 0x199D ya habia fundido?
+C 0x199F fundido
+C 0x19A1 no: desde el principio
+C 0x19A3 alguno ya estaba en el?
+C 0x19A5 si: sigue desde donde iba
+C 0x19A7 el volumen general
+C 0x19AD con interrupciones
+C 0x19AE vuelve
+L 0x19AF pausa  prog:0130: A = 0 pausa (solo el canal de efectos), 1 sigue (los canales vuelven con su nota siguiente), 2 borra el aviso; otro: A = el aviso (0x0789) y lo borra
+C 0x19AF 0?
+C 0x19B0 no
+C 0x19B2 pausa: callar todo y solo efectos
+C 0x19B7 vuelve
+C 0x19B8 callar todo una vez
+C 0x19BC 1?
+C 0x19BE si: sigue
+C 0x19C0 2?
+C 0x19C2 no
+C 0x19C4 si: el aviso a 0
+C 0x19C8 vuelve
+C 0x19C9 sin interrupciones
+C 0x19CA el aviso
+C 0x19CE borrado
+C 0x19D2 A = el aviso
+C 0x19D3 con interrupciones
+C 0x19D4 vuelve
+L 0x19D5 arranca  El sonido A de la tabla (prog2:1D9F, o la que ponga la musica): 0 = es codigo, se salta a el; si no, prog2:1A15
+C 0x19D5 C = el numero
+C 0x19D6 x 2
+C 0x19DA la tabla de sonidos (la pone la musica)
+C 0x19DE el sonido
+C 0x19E2 el primer byte
+C 0x19E4 0?
+C 0x19E5 no: sus canales (prog2:1A15)
+C 0x19E7 si: el sonido es codigo
+D 0x19E8 0x1A15 sin_uso_arranca  Codigo que nadie ejecuta detras del jr de 0x19E5: otra forma de arrancar (con +11 = 0xFF, el mismo sonido y sonando, pone el estado a 1); la de ahora esta en prog2:1A15
+L 0x1A15 arranca_canales  A = cuantos canales (bit 7: con version FM aparte); por cada uno, su numero, y 9 bytes de cabecera (11 con FM) copiados al canal: lo pone a sonar
+C 0x1A15 B = cuantos
+C 0x1A16 sin version FM
+C 0x1A19 los chips
+C 0x1A1D sin FM: la otra version
+C 0x1A20 con FM: aqui mismo...
+C 0x1A21 ... (se salta el puntero)
+C 0x1A24 el puntero de la version PSG
+C 0x1A28 B = sus canales
+C 0x1A2A cuantos
+C 0x1A2D alguno
+C 0x1A30 ninguno: es codigo
+C 0x1A31 el numero de canal
+C 0x1A34 x 2
+C 0x1A38 la tabla de canales
+C 0x1A3C DE = el canal
+C 0x1A40 su estado
+C 0x1A41 0?
+C 0x1A42 si: parar el canal
+C 0x1A44 el del canal
+C 0x1A45 bit 6: no se puede quitar
+C 0x1A47 vuelve
+C 0x1A49 IX = el canal
+C 0x1A4B sus banderas a 0
+C 0x1A4F parado?
+C 0x1A50 si
+C 0x1A52 el numero del sonido
+C 0x1A53 el mismo que suena?
+C 0x1A56 no
+C 0x1A58 si: otra vez
+C 0x1A5F el numero
+C 0x1A62 los chips
+C 0x1A66 FM
+C 0x1A69 sin instrumento FM
+C 0x1A71 9 bytes
+C 0x1A76 version FM?
+C 0x1A78 no
+C 0x1A7A 11 bytes
+C 0x1A7F la cabecera al canal
+C 0x1A82 el numero
+C 0x1A85 el tempo
+C 0x1A89 negado: el primer cuadro ya avanza
+C 0x1A8D 0
+C 0x1A8E sin banderas
+C 0x1A91 ni cuadros
+C 0x1A94 ni staccato
+C 0x1A97 ni afinacion
+C 0x1A9A ni nota
+C 0x1A9D ni portamento
+C 0x1AA3 duracion 1: lee ya
+C 0x1AA9 parado
+C 0x1AAB uno menos
+C 0x1AAF quedan
+C 0x1AB2 vuelve
+D 0x1C7F 0x1C8B ritmo_opll  Las frecuencias de los canales de la percusion del OPLL: 6 pares registro, valor (0x16-0x18, 0x26-0x28)
+D 0x1C8B 0x1C97 ritmo_audio  Lo mismo para el Y8950 (0xA6-0xA8, 0xB6-0xB8)
+D 0x1C97 0x1CAF operadores_ritmo  Los 6 operadores de la percusion del Y8950: 0x30, 0x50, 0x70, 0x90 de cada uno. Sus 8 ultimos bytes son a la vez el instrumento 0 de prog2:1CA7
+D 0x1CAF 0x1D3F instrumentos_fm  Los instrumentos FM de fabrica 1-18 (8 bytes: 0x20, 0x23, 0x40, nivel y realimentacion, 0x60, 0x63, 0x80, 0x83); la musica del juego puede traer los suyos
+D 0x1D3F 0x1D67 instrumentos_psg  Las notas con instrumento 0xC0-0xC4 de fabrica para el PSG (8 bytes); la musica trae las suyas
+D 0x1D67 0x1D8F instrumentos_fm2  Lo mismo para el FM
+D 0x1D8F 0x1D9F duraciones  Las duraciones de 0xDF-0xEE y 0xF0-0xFF: 1 2 3 4 6 8 12 16 24 32 48 9 18 30 36 42 cuadros. La musica puede traer otra
+D 0x1D9F 0x1DA7 vibratos  4 punteros de fabrica (el 0, 0x1F92, apunta a basura); la musica pone los suyos; y tambien la tabla de sonidos
+D 0x1DA7 0x1DDF datos_vibrato  Los 3 vibratos de fabrica: desplazamientos con signo y marcas 0x81/0x82
+D 0x1DDF 0x1DFF envolventes  Las 16 envolventes de fabrica (la 0 no se lee: 0x1DDD); la musica trae las suyas
+D 0x1DFF 0x1F92 datos_envolventes  Sus pasos: volumenes 0-15 y marcas 0x80-0x84
+
+D 0x1AB3 0x1ACF canales  Los 14 canales: 0x07EB + n x 0x28 (el ultimo, 0x09F3, el de efectos)
+D 0x1ACF 0x1B8F frecuencias_fm  Las notas 1-0x60 del FM: el byte bajo de la frecuencia y el alto con el bloque (bloque x 2 + bit 8). La 0x60 es a la vez la 0 de prog2:1B8D
+D 0x1B8F 0x1C7F periodos_psg  Las notas 1-0x78 del PSG: el periodo de tono (R#0-5), de 0x0FFC a 0x0004
+D 0x1F92 0x2100 restos_fin  Lo que queda tras el motor: unos bytes que nadie lee y ceros hasta el final del programa (sector 1423); los 15 sectores que siguen, hasta 0x3EFF, son relleno del formateo

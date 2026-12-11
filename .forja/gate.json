@@ -1,0 +1,7 @@
+{
+  "min_tests": 3,
+  "checks": [
+    {"name": "test", "command": "C:/Users/Antxiko/AppData/Local/Programs/Python/Python313/python.exe -m unittest discover -s tests -v", "required": true, "is_test": true},
+    {"name": "rehace-el-disco-byte-a-byte", "command": "\"C:/Program Files/Git/bin/bash.exe\" -c \"export PATH=/c/msys64/usr/bin:/c/Users/Antxiko/AppData/Local/Programs/pasmo:$PATH; /c/msys64/usr/bin/make.exe verify\"", "required": true}
+  ]
+}

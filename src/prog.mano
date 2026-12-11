@@ -1,0 +1,490 @@
+B 0x0100 =====  El programa residente  =====
+B 0x0100 El arranque (arr:C03E) lo lee de los sectores 0x580-0x59E a 0x0100 y salta aqui. Vive en la pagina 0,
+B 0x0100 que va y viene: con el programa (RAM) o con la BIOS (prog:0398), segun quien este trabajando.
+L 0x0100 inicio  Salta al arranque del programa (prog:0145)
+D 0x0103 0x0115 hueco_0103  Ceros hasta la tabla de saltos
+B 0x0115 La tabla de saltos que usan los modulos, con la RAM del programa puesta en la pagina 0 (ram:C00C):
+L 0x0115 a_bios  La BIOS a la pagina 0 y vuelve (prog:0398)
+L 0x0121 api_0121  -> prog2:0A1B
+L 0x0124 api_0124  -> prog2:190C
+L 0x0127 api_0127  -> prog2:1958
+L 0x012A api_012A  -> prog2:1802
+L 0x012D api_012D  -> prog2:1948
+L 0x0130 api_0130  -> prog2:19AF
+L 0x0133 api_0133  -> prog2:0231 (prog:0231, el gancho de la interrupcion)
+L 0x0138 hueco_0138  Diez nop: con la BIOS en la pagina 0 aqui esta RSLREG (0x0138) y SNSMAT (0x0141), que los modulos llaman
+L 0x0142 api_0142  Comprueba el disco (prog:0348)
+L 0x0145 arranque  Pila en 0xD000, el gancho de la interrupcion, la copia de las rutinas a 0xC000 y el primer modulo, el del bloque 1
+C 0x014C 0xC100: un byte que dejo el arranque; se guarda en ram:C0F7 (el operando de prog:0663 antes de copiarse)
+C 0x0155 el bloque 1: el primer modulo
+L 0x0165 copia_ram  Copia prog:056C-077B (0x210 bytes) a 0xC000 y busca el slot de la RAM de la pagina 3 (0xC018); con el en la pagina 1 detecta el FM y pone el VDP
+C 0x0171 el slot primario de la pagina 3 (puerto 0xA8, bits 0-1)
+C 0x017C 0xFCC1 + slot: EXPTBL, bit 7 = slot expandido; el subslot de la pagina 3 en 0xFCC5 + slot (SLTTBL)
+C 0x018C 0xC018: el slot de la RAM (con subslot si lo tiene)
+C 0x0199 0xC019: 1 si la RAM esta en el mismo slot primario que la BIOS (0xFCC1)
+C 0x01A3 la RAM en la pagina 1 (ENASLT con H = 0x40)
+C 0x01AC prog:0241 busca el FM; A = 0xA0 MSX-AUDIO, 0x80 MSX-MUSIC, 0 nada
+C 0x01B7 el VDP (puerto en 0xC017): registros 0x11 y 0x0E por el puerto de registros indirectos
+L 0x0218 pon_gancho  Copia prog:077C (13 bytes) a 0xC700, guarda el gancho H.TIMI (0xFD9F, 5 bytes) en 0xC70D y lo hace saltar a 0xC700
+L 0x0231 gancho_juego  H.TIMI salta a 0xC700 (el del juego)
+L 0x0239 gancho_viejo  H.TIMI salta a 0xC70D (la copia del de antes)
+L 0x0241 busca_fm  A |= 0xA0 si hay MSX-AUDIO (EXTBIO), A |= 0x80 si hay MSX-MUSIC (firma APRLOPLL en un slot); si no, A = 0
+L 0x0257 busca_opll  Busca en los slots "APRLOPLL" en 0x4018 (MSX-MUSIC de la placa) o "OPLL" en 0x401C (FM-PAC, que se enciende escribiendo 1 en su 0x7FF6)
+L 0x0282 busca_slots  Recorre los 4 slots (y sus subslots si estan expandidos, 0xFCC1) leyendo B bytes de HL con RDSLT contra IX
+L 0x02B8 compara_slot  Z si los B bytes de HL en el slot A son los de IX
+D 0x02D4 0x02DC firma_opll  "APRLOPLL": la firma de las ROM de MSX-MUSIC
+L 0x02DC busca_audio  Con la BIOS extendida (0xFB20 bit 0) pregunta por EXTBIO (0xFFCA, D = 0x0A) con los ganchos de interrupcion callados; NC si contesta
+L 0x0348 lee_etiqueta  Lee el sector 0 en 0xC400 y su etiqueta "DS #nn-d": C = nn, B = d (0 si la etiqueta no es asi)
+D 0x038B 0x0398 etiqueta_ds  "DS #": el principio de la etiqueta de los discos (Disc Station de Compile); y restos
+L 0x0398 a_bios_pag0  La BIOS (slot de 0xFCC1, con su subslot en 0xFFFF) a la pagina 0, por ram:C160 / ram:C163
+D 0x0118 0x0121 api_vacias  Tres entradas de la tabla sin usar (0x0118, 0x011B, 0x011E): ceros, nop
+D 0x0136 0x0138 api_hueco  Dos ceros: el final de la tabla antes de los nop de 0x0138
+C 0x0141 el ultimo nop: con la BIOS aqui esta SNSMAT
+C 0x0145 sin interrupciones
+C 0x0146 la pila, debajo de la RAM de las rutinas
+C 0x0149 H.TIMI al gancho del juego (0xC700)
+C 0x014F en el ld a,n de ram:C0F6 (prog:0662), que se copia ahora
+L 0x015D vuelve_al_primero  Por ram:C003: la pila otra vez, el gancho del juego y desde copia_ram (sin volver a guardar el gancho viejo)
+C 0x015D la pila
+C 0x0160 H.TIMI al del juego
+C 0x0163 y como al arrancar
+C 0x0152 las rutinas a 0xC000, el slot de la RAM, el FM y el VDP
+C 0x0157 0xC023: el bloque de ahora
+C 0x015A carga el modulo y salta a el
+C 0x0165 sin interrupciones
+C 0x0166 de prog:056C
+C 0x0169 a 0xC000
+C 0x016C 0x210 bytes: la RAM de las rutinas (modulo ram)
+C 0x016F copiados
+C 0x0173 el primario
+C 0x0175 en E
+C 0x0176 DE = slot
+C 0x0178 EXPTBL
+C 0x017B + slot
+C 0x017E no expandido: solo el primario
+C 0x0180 SLTTBL (0xFCC5 + slot)
+C 0x0184 el subslot de cada pagina
+C 0x0185 el de la pagina 3 (bits 6-7)...
+C 0x0187 ... a los bits 2-3
+C 0x0189 + el primario
+C 0x018A + 0x80: expandido
+C 0x018F en B
+C 0x0190 el primario
+C 0x0192 en C
+C 0x0193 el slot de la BIOS
+C 0x0196 su primario
+C 0x0198 el mismo?
+C 0x019B no: 0
+C 0x019D si: 1
+C 0x019E a 0xC019
+C 0x01A1 el slot de la RAM
+C 0x01A2 sin interrupciones
+C 0x01A8 ram:C17A: los puertos del VDP (0x0006 de la BIOS) a 0xC016
+C 0x01AB A = 0
+C 0x01AF prog2:1802 con el FM encontrado
+C 0x01B2 A = 1
+C 0x01B4 prog2:1802 otra vez
+C 0x01B8 el puerto de escritura del VDP
+C 0x01BB en C
+C 0x01BC + 1: el de los registros
+C 0x01BD 0...
+C 0x01C0 ... a R#17: el puntero al R#0, con autoincremento
+C 0x01C4 + 2: el puerto de registros indirectos (0x9B)
+C 0x01C6 R#0 = 0x0A: SCREEN 7 (G6); los modulos lo cambian a SCREEN 5
+C 0x01CA y en RG0SAV (0xF3DF)
+C 0x01CD R#1 = 0xA2: pantalla apagada, IE0, sprites 16 x 16
+C 0x01D1 y en RG1SAV
+C 0x01D4 R#2 = 0x1F: el mapa en 0x0000
+C 0x01D8 y en RG2SAV
+C 0x01DB el de los registros otra vez
+C 0x01DD 5...
+C 0x01E1 ... a R#17: el puntero al R#5, con autoincremento
+C 0x01E5 los indirectos
+C 0x01E7 R#5 = 0xFF
+C 0x01EB R#6 = el de antes (RG6SAV)
+C 0x01EE R#7 = 0: el borde negro
+C 0x01F0 R#7
+C 0x01F3 y en RG7SAV
+C 0x01F6 RG8SAV
+C 0x01F9 + SPD: sin sprites
+C 0x01FB R#8
+C 0x01FD y en RG8SAV
+C 0x0200 RG9SAV
+C 0x0203 sin LN: 192 lineas
+C 0x0205 R#9
+C 0x0207 y en RG9SAV
+C 0x020A R#10 = 0
+C 0x020D y en RG10SAV
+C 0x0210 R#11 = 0
+C 0x0213 y en su copia (0xFFEA)
+C 0x0216 con interrupciones
+C 0x0217 vuelve
+C 0x0218 sin interrupciones
+C 0x0219 de prog:077C
+C 0x021C a 0xC700
+C 0x021F 13 bytes: el gancho del juego
+C 0x0222 copiados (DE queda en 0xC70D)
+C 0x0224 H.TIMI
+C 0x0227 sus 5 bytes...
+C 0x022A ... a 0xC70D
+C 0x022C jp
+C 0x022E a H.TIMI
+C 0x0232 0xC700
+C 0x0235 a donde salta H.TIMI
+C 0x0238 vuelve
+C 0x023A 0xC70D
+C 0x023D a donde salta H.TIMI
+C 0x0240 vuelve
+C 0x0241 A de entrada
+C 0x0242 MSX-AUDIO?
+C 0x0245 no
+C 0x0247 si:
+C 0x0248 + 0xA0
+C 0x024A vuelve
+C 0x024B MSX-MUSIC?
+C 0x024E no
+C 0x0250 si:
+C 0x0251 + 0x80
+C 0x0253 vuelve
+C 0x0254 ni uno ni otro
+C 0x0255 A = 0
+C 0x0256 vuelve
+C 0x0257 "APRLOPLL"
+C 0x025B en 0x4018
+C 0x025E 8 bytes
+C 0x0260 en algun slot?
+C 0x0263 NC...
+C 0x0264 ... y con Z vuelve: MSX-MUSIC
+C 0x0267 "OPLL"
+C 0x026B en 0x401C
+C 0x026E 4 bytes
+C 0x0270 en algun slot?
+C 0x0273 C: no lo hay
+C 0x0275 vuelve sin FM
+C 0x0276 el FM-PAC: su 0x7FF6...
+C 0x0279 ... a 1: enciende el OPLL
+C 0x027E NZ y NC: hay
+C 0x0280 con interrupciones
+C 0x0281 vuelve
+C 0x0282 EXPTBL
+C 0x0285 C = slot 0
+C 0x0287 el slot
+C 0x0288 expandido?
+C 0x0289 si: los cuatro subslots
+C 0x028C no: el primario
+C 0x028D esta ahi?
+C 0x0290 si: Z
+C 0x0291 el siguiente
+C 0x0293 el subslot 0
+C 0x0296 esta ahi?
+C 0x0299 si
+C 0x029A el subslot 1
+C 0x029D esta ahi?
+C 0x02A0 si
+C 0x02A1 el subslot 2
+C 0x02A4 esta ahi?
+C 0x02A7 si
+C 0x02A8 el subslot 3
+C 0x02AB esta ahi?
+C 0x02AE si
+C 0x02AF EXPTBL del siguiente
+C 0x02B0 el slot siguiente
+C 0x02B2 los cuatro?
+C 0x02B4 no: otro
+C 0x02B6 NZ: no esta
+C 0x02B7 vuelve
+C 0x02B8 lo de quien llama
+C 0x02BD el slot en C
+C 0x02BE B y C
+C 0x02BF RDSLT: el byte de HL en el slot A
+C 0x02C2 B y C
+C 0x02C3 igual que la firma?
+C 0x02C6 no: NZ
+C 0x02C8 el siguiente
+C 0x02C9 de la firma
+C 0x02CB el slot otra vez
+C 0x02CC todos
+C 0x02CE lo de quien llamo
+C 0x02D3 vuelve con Z si es igual
+C 0x02DC HOKVLD (0xFB20)
+C 0x02DF bit 0: hay BIOS extendida?
+C 0x02E1 C: no
+C 0x02E2 no hay: vuelve
+C 0x02E3 L = el primer byte de H.KEYI
+C 0x02E6 el de H.TIMI
+C 0x02E9 a H
+C 0x02EA ret
+C 0x02EC H.KEYI callado
+C 0x02EF H.TIMI callado
+C 0x02F5 HL = 0
+C 0x02F8 + SP
+C 0x02FA H: la pagina de la pila
+C 0x02FB a los bits 0-1
+C 0x02FD la pagina (3)
+C 0x02FF en D
+C 0x0300 y en E
+C 0x0301 RSLREG (con la BIOS aqui): los slots primarios
+C 0x0304 hasta la pagina
+C 0x0305 ya
+C 0x0308 la siguiente pagina
+C 0x030A otra vez
+C 0x030C el primario de la pagina de la pila
+C 0x030E en BC
+C 0x0311 EXPTBL
+C 0x0314 + slot
+C 0x0315 expandido?
+C 0x0316 el bit 7
+C 0x0318 + el primario
+C 0x0319 en C
+C 0x031A SLTTBL
+C 0x031E sus subslots
+C 0x031F hasta la pagina
+C 0x0320 ya
+C 0x0323 la siguiente
+C 0x0325 otra vez
+C 0x0327 el subslot...
+C 0x0329 ... a los bits 2-3
+C 0x032B + el primario
+C 0x032C B = slot de la pila
+C 0x032E otra vez
+C 0x032F D = 0x0A: el dispositivo de MSX-AUDIO
+C 0x0331 E = 0: preguntar
+C 0x0333 EXTBIO
+C 0x033D los ganchos
+C 0x033E el de H.KEYI
+C 0x033F otra vez
+C 0x0342 el de H.TIMI
+C 0x0343 otra vez
+C 0x0347 vuelve
+C 0x0348 0xC400
+C 0x034B BDOS 0x1A: alli se lee
+C 0x034D por la entrada del DOS
+C 0x0350 el sector 0
+C 0x0353 H = 1 sector, L = 0: la unidad A
+C 0x0356 BDOS 0x2F: leer sectores
+C 0x0358 leido
+C 0x035B error?
+C 0x035C C
+C 0x035D vuelve con error
+C 0x035E el nombre del disco (en el sector de arranque)
+C 0x0361 "DS #"
+C 0x0364 4 letras
+C 0x0366 la de la etiqueta
+C 0x0367 igual?
+C 0x0368 no: no es un disco DS
+C 0x036A la siguiente
+C 0x036C las cuatro
+C 0x036E las decenas
+C 0x036F en numero
+C 0x0371 x 2
+C 0x0373 x 4
+C 0x0374 x 8
+C 0x0375 x 10
+C 0x0376 las unidades
+C 0x0377 sumadas...
+C 0x0378 ... en numero
+C 0x037A C = nn
+C 0x037B detras
+C 0x037D un guion?
+C 0x037F no: no vale
+C 0x0381 la cara
+C 0x0383 en numero
+C 0x0385 B = d
+C 0x0386 nn
+C 0x0387 NC
+C 0x0388 vuelve
+C 0x0389 A = 0: no es un disco DS
+C 0x038A vuelve
+L 0x038F prog_en_pag0  Por ram:C173 (CALSLT a esta direccion con el slot de la RAM): tira el marco de la llamada con la pila guardada y deja el programa en la pagina 0
+C 0x038F la pila de ram:C169: el marco de CALSLT se pierde y la pagina 0 se queda con la RAM
+C 0x0393 0xC020 = 0: la pagina 0 es el programa
+C 0x0397 vuelve a quien llamo a ram:C00C
+C 0x0398 sin interrupciones
+C 0x0399 0xC020 = 1: la pagina 0 es la BIOS
+C 0x039E el slot de la BIOS
+C 0x03A1 en B
+C 0x03A2 su primario
+C 0x03A4 en E
+C 0x03A7 EXPTBL
+C 0x03AA + slot
+C 0x03AB el puerto de los slots
+C 0x03AD los de ahora
+C 0x03AF en D
+C 0x03B0 el de la pagina 0
+C 0x03B2 el de la BIOS?
+C 0x03B3 si: solo el subslot
+C 0x03B5 expandido?
+C 0x03B7 no: solo el primario
+C 0x03B9 SLTTBL
+C 0x03BD el primario de la BIOS...
+C 0x03BF ... a los bits 6-7
+C 0x03C1 los de ahora
+C 0x03C2 sin la pagina 3
+C 0x03C4 la BIOS en la pagina 3 (un momento)
+C 0x03C5 en E
+C 0x03C6 los subslots
+C 0x03C7 su slot en la pagina 3: se ve su 0xFFFF
+C 0x03C9 sin el de la pagina 0
+C 0x03CB en E
+C 0x03CC el slot de la BIOS
+C 0x03CD su subslot...
+C 0x03CF ... en los bits 0-1
+C 0x03D1 + los otros
+C 0x03D2 al registro del subslot
+C 0x03D5 la pagina 3 de antes
+C 0x03D7 y en SLTTBL
+C 0x03D8 el slot de la BIOS
+C 0x03D9 su primario
+C 0x03DB en E
+C 0x03DC los de ahora
+C 0x03DD sin la pagina 0
+C 0x03DF + el de la BIOS
+C 0x03E0 ram:C160: out (0xA8) y vuelve
+C 0x03E3 el slot de la BIOS
+C 0x03E4 su subslot...
+C 0x03E6 ... en los bits 0-1
+C 0x03E8 en B
+C 0x03E9 SLTTBL
+C 0x03ED los subslots de ahora
+C 0x03EE el de la pagina 0
+C 0x03F1 el de la BIOS?
+C 0x03F2 si: nada que hacer
+C 0x03F3 los otros
+C 0x03F4 sin la pagina 0
+C 0x03F6 + el de la BIOS
+C 0x03F7 ram:C163: a SLTTBL y a 0xFFFF
+D 0x03FA 0x041C sin_uso_arranca_4022  Codigo que nadie llama (ni en nuestro emulador): pone el VDP (prog:04FB), devuelve H.TIMI, la pila a 0xD000, la RAM de 0xC100 en la pagina 1 (ENASLT) y salta a 0x4022 con la BIOS en la pagina 0: arrancaba un modulo por otra entrada
+L 0x041C lee_modulo  ram:C13B: el bloque 0xC023 + A (entre 1 y 0x2C, si no A = 0xFF) a 0x8000 y copiado a 0x4000
+C 0x041C el desplazamiento
+C 0x041D el bloque de ahora
+C 0x0420 + A
+C 0x0421 hasta 0x2C
+C 0x0423 fuera: error
+C 0x0426 el 0?
+C 0x0427 no: vale
+C 0x042A A = 0xFF: no hay tal bloque
+C 0x042C vuelve
+C 0x042D el bloque de ahora
+L 0x0430 lee_a_4000  El bloque A a 0x8000 (prog:0478) y copiado a 0x4000 (16 KB)
+C 0x0430 lo lee a 0x8000
+C 0x0433 error?
+C 0x0434 si: vuelve
+C 0x0435 de 0x8000
+C 0x0438 a 0x4000
+C 0x043B 0x4000 bytes
+C 0x043D copiados
+C 0x043F A = 0: bien
+C 0x0440 vuelve
+L 0x0441 lee_datos  ram:C14F: el bloque 0xC023 + A a 0x8000 sin cambiar 0xC023; un bloque que no existe vuelve a empezar (prog:0145)
+C 0x0441 el desplazamiento
+C 0x0442 el bloque de ahora
+C 0x0445 guardado
+C 0x0446 + A
+C 0x0447 hasta 0x2C
+C 0x0449 fuera: el juego desde el principio
+C 0x044C el 0?
+C 0x044D si: desde el principio
+C 0x0450 el que se lee
+C 0x0453 a 0x8000
+C 0x0456 lo que dio
+C 0x0457 el bloque de antes
+C 0x0458 otra vez
+C 0x045B A = lo que dio la lectura
+C 0x045C vuelve
+D 0x045D 0x0478 sin_uso_lee_datos  Otra prog:0441 que nadie llama, la misma pero acaba en cp a (Z siempre, sin el resultado de la lectura) y su error salta a 0x0145
+L 0x0478 lee_bloque_disco  El bloque A (de 32 sectores, 16 KB) del disco a 0x8000 con la BDOS; H.TIMI al gancho de antes mientras; A = 0 bien
+C 0x0478 x 4
+C 0x047A x 4 en HL
+C 0x047D x 8: el sector = bloque x 32
+C 0x0480 en 0xC021
+C 0x0483 H.TIMI al de antes: el juego no corre mientras se lee
+C 0x0486 BDOS 0x1A: a donde
+C 0x0488 0x8000
+C 0x048B por la entrada del DOS
+C 0x048E el sector
+C 0x0492 H = 0x20 sectores, L = 0: la unidad A
+C 0x0495 BDOS 0x2F: leer sectores
+C 0x0497 leidos
+C 0x049A error?
+C 0x049B si: vuelve con el
+C 0x049C BDOS 0x0D: vacia los buferes
+C 0x049E hecho
+C 0x04A1 Z y A = 0
+C 0x04A2 vuelve
+L 0x04A3 arranca_modulo  El primer modulo: el bloque 0xC023 a 0x4000; con cabecera "AA" salta a la direccion de 0x4002, con "AB" lee tambien el bloque siguiente (32 KB); sin ella salta a 0x4000
+C 0x04A3 el bloque
+C 0x04A6 a 0x4000
+C 0x04A9 el primer byte
+C 0x04AC "A": tiene cabecera?
+C 0x04AE si
+C 0x04B1 no: salta a prog:04C0 (sobre unos bytes que nadie ejecuta)
+D 0x04B3 0x04C0 sin_uso_dos_bloques  13 bytes que el jr de 0x04B1 salta: lee el bloque 0xC023 a 0x4000 y el siguiente a 0x8000 (un modulo de 32 KB)
+L 0x04C0 salta_4000  El VDP (prog:04FB), la pila a 0xD000 y a 0x4000 con la BIOS en la pagina 0
+C 0x04C0 el VDP
+C 0x04C3 la pila
+C 0x04C6 0x4000...
+C 0x04C9 ... apilado: el ret de prog:0398 salta alli
+C 0x04CA la BIOS a la pagina 0 y al modulo
+C 0x04CD 0...
+C 0x04CE ... sobre la "A": que no se vea otra vez
+C 0x04D1 la segunda letra
+C 0x04D4 "A"?
+C 0x04D6 si: un bloque
+C 0x04D8 "B"?
+C 0x04D9 ni A ni B: a 0x4000
+C 0x04DB el bloque
+C 0x04DE el siguiente
+C 0x04DF a 0x8000
+C 0x04E2 el VDP
+C 0x04E5 sin interrupciones
+C 0x04E6 el H.TIMI de antes (0xC70D)...
+C 0x04E9 ... a H.TIMI
+C 0x04EC 5 bytes
+C 0x04EF devuelto
+C 0x04F1 la pila
+C 0x04F4 la entrada de la cabecera
+C 0x04F7 apilada
+C 0x04F8 la BIOS a la pagina 0 y a ella
+L 0x04FB vdp_limpio  Los ganchos (ram:C11A), sprites fuera (0xD8 en 0x7E00, R#14 = 1) y R#8 sin SPD
+C 0x04FB sin interrupciones
+C 0x04FC ram:C11A: H.KEYI y H.TIMI a 0xC6E0
+C 0x04FF el puerto del VDP
+C 0x0502 en C
+C 0x0503 el de los registros
+C 0x0504 sin interrupciones
+C 0x0505 1...
+C 0x0509 ... a R#14: el banco de la VRAM
+C 0x050D 0x00...
+C 0x0511 ... y 0x7E (0x40 + 0x3E): escribir en 0x3E00 + 0x4000 = 0x7E00
+C 0x0515 el puerto de datos
+C 0x0516 0xD8: la Y que esconde los sprites
+C 0x0518 escrita
+C 0x051A el de los registros
+C 0x051B 0...
+C 0x051E ... a R#14
+C 0x0522 RG8SAV
+C 0x0525 sin SPD: sprites encendidos
+C 0x0527 R#8...
+C 0x0529 y en RG8SAV
+C 0x052C ... = 8
+C 0x0530 vuelve
+D 0x0531 0x056C sin_uso_relee  Codigo que nadie llama: devuelve H.TIMI, lee los 31 sectores del programa (0x580) a 0x8000 y copia a 0xC000 un trozo (prog:055E) que lo pasa a 0x0100 y salta alli: arrancar el programa otra vez desde el disco
+C 0x02F2 tres palabras de sitio en la pila
+C 0x02F9 SP apilado: alli escribira EXTBIO
+C 0x032D HL = el sitio de la pila: alli escribe EXTBIO su ficha
+C 0x0336 la HL de antes
+C 0x0337 HL = la de antes, DE = la que devolvio EXTBIO
+C 0x0338 sin acarreo
+C 0x0339 C si EXTBIO avanzo HL: escribio su ficha (MSX-AUDIO contesto)
+C 0x033B el sitio...
+C 0x033C ... de la pila
+C 0x0346 NC: hay MSX-AUDIO
+C 0x0138 RSLREG cuando la BIOS esta en la pagina 0 (busca_audio la llama asi)
+C 0x0139 relleno: con el programa en la pagina 0, la BIOS no esta
+C 0x013A relleno: con el programa en la pagina 0, la BIOS no esta
+C 0x013B relleno: con el programa en la pagina 0, la BIOS no esta
+C 0x013C relleno: con el programa en la pagina 0, la BIOS no esta
+C 0x013D relleno: con el programa en la pagina 0, la BIOS no esta
+C 0x013E relleno: con el programa en la pagina 0, la BIOS no esta
+C 0x013F relleno: con el programa en la pagina 0, la BIOS no esta
+C 0x0140 relleno: con el programa en la pagina 0, la BIOS no esta

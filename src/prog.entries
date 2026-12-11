@@ -1,0 +1,12 @@
+0x0100  # el arranque salta aqui tras leer el programa
+0x0115  # la tabla de saltos de 0x0115-0x0142: la API del programa para los modulos
+0x0121
+0x0124
+0x0127
+0x012A
+0x012D
+0x0130
+0x0133
+0x0142
+0x015D  # ram:C138 (jp 015Dh)
+0x038F  # ram:C173: ld ix,038Fh / CALSLT con el slot de la RAM: la RAM del programa a la pagina 0

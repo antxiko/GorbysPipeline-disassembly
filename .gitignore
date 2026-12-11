@@ -1,0 +1,6 @@
+gorby.dsk
+*.dsk
+work/
+__pycache__/
+.forja/cache/
+.forja/gate-report/

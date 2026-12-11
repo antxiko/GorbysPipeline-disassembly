@@ -1,0 +1,44 @@
+0x0FAB  # orden 0x80 de la musica (tabla prog2:0F51)
+0x0FB2  # orden 0x81 de la musica (tabla prog2:0F51)
+0x0FCF  # orden 0x82 de la musica (tabla prog2:0F51)
+0x0FD9  # orden 0x83 de la musica (tabla prog2:0F51)
+0x0FE1  # orden 0x84 de la musica (tabla prog2:0F51)
+0x10D3  # orden 0x85 de la musica (tabla prog2:0F51)
+0x0FC9  # orden 0x86 de la musica (tabla prog2:0F51)
+0x1038  # orden 0x87 de la musica (tabla prog2:0F51)
+0x0FDD  # orden 0x88 de la musica (tabla prog2:0F51)
+0x0FF5  # orden 0x89 de la musica (tabla prog2:0F51)
+0x1022  # orden 0x8A de la musica (tabla prog2:0F51)
+0x1948  # orden 0x8B de la musica (tabla prog2:0F51)
+0x0FB0  # orden 0x8C de la musica (tabla prog2:0F51)
+0x1005  # orden 0x8D de la musica (tabla prog2:0F51)
+0x100E  # orden 0x8E de la musica (tabla prog2:0F51)
+0x1012  # orden 0x8F de la musica (tabla prog2:0F51)
+0x101E  # orden 0x90 de la musica (tabla prog2:0F51)
+0x1053  # orden 0x91 de la musica (tabla prog2:0F51)
+0x118B  # orden 0x92 de la musica (tabla prog2:0F51)
+0x106C  # orden 0x93 de la musica (tabla prog2:0F51)
+0x1091  # orden 0x94 de la musica (tabla prog2:0F51)
+0x10AD  # orden 0x95 de la musica (tabla prog2:0F51)
+0x10DD  # orden 0x96 de la musica (tabla prog2:0F51)
+0x116E  # orden 0x97 de la musica (tabla prog2:0F51)
+0x10FF  # orden 0x98 de la musica (tabla prog2:0F51)
+0x10E1  # orden 0x99 de la musica (tabla prog2:0F51)
+0x10EB  # orden 0x9A de la musica (tabla prog2:0F51)
+0x10F8  # orden 0x9B de la musica (tabla prog2:0F51)
+0x1059  # orden 0x9C de la musica (tabla prog2:0F51)
+0x1103  # orden 0x9D de la musica (tabla prog2:0F51)
+0x10B6  # orden 0x9E de la musica (tabla prog2:0F51)
+0x1107  # orden 0x9F de la musica (tabla prog2:0F51)
+# ordenes A0-AA de la tabla de prog2:0F51 (AB y AC las pone la lista de la musica: prog2:17DA -> 0FA7/0FA9)
+0x1175
+0x10BF
+0x10C9
+0x11CF
+0x11DA
+0x11DE
+0x11E9
+0x11F2
+0x11FA
+0x1204
+0x103C

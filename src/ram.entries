@@ -1,0 +1,13 @@
+0xC000  # la tabla de saltos de las rutinas en RAM (prog:0165 las copia de prog:056C)
+0xC003
+0xC006
+0xC009
+0xC00C
+0xC03F
+0xC042
+0xC11A  # prog:04FC
+0xC160  # prog:03E0
+0xC163  # prog:03F7
+0xC17A
+0xC186
+0xC1ED  # ram:C1E4 la apila: la vuelta de la llamada entre slots hecha a mano

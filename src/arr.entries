@@ -1,0 +1,1 @@
+0xC01E  # la BIOS de disco llama aqui con el sector 0 en 0xC000
