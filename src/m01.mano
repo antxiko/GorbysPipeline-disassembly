@@ -59,7 +59,7 @@ D 0x43A2 0x43AA sitios_marca  Los cuatro sitios (x, y) de la marca: nivel 1, 3, 
 L 0x43AA borra_marca  Borra la marca (HMMV con el color 0)
 D 0x43D0 0x43DE orden_borra  HMMV de 8 x 8
 D 0x43DE 0x441A records_fabrica  Los records de fabrica (60 bytes a 0xC81F): 500000, 400000, 300000, 200000, 100000; sus nombres, fase-nivel y nombres
-L 0x441A interrupcion  LA INTERRUPCION (H.KEYI): si es la de linea no hace nada; en la de cuadro pone la pagina de 0xD4D2, cuenta cuadros (0xD404, 0xD405), alterna la tabla de sprites, paleta, sprites y un paso de la musica
+L 0x441A interrupcion  LA INTERRUPCION (H.KEYI): si es la de linea no hace nada; en la de cuadro pone la pagina de 0xD4D2, cuenta cuadros (0xD404, 0xD405), R5, paleta, sprites y un paso de la musica
 C 0x443A desapila lo que apilo la BIOS y vuelve con ei: la BIOS no sigue
 C 0x4464 R5: la tabla de atributos de sprites en 0x7A00 o 0x7E00 segun 0xD409
 C 0x446B la paleta nueva si la hay (m01:449B)
@@ -100,7 +100,7 @@ L 0x4617 orden_vdp  Lanza la orden A con los parametros de 0xD411 (R32-R46)
 L 0x461D orden_vdp_ya  Los 15 bytes de 0xD411 a R32-R46 (sin esperar)
 L 0x464B sin_uso_hmmc  Nadie la llama: HMMC (la CPU llena un rectangulo) con los bytes de HL
 L 0x4698 pon_vdp  SCREEN 5 a mano: R0, R1, R8, R9 (192 lineas, 60 Hz) y los registros de m01:46DB
-D 0x46DB 0x46EC regs_vdp  16 bytes: R2 = 0x1F, R5 = 0xF7, R11 = 0, R6 = 0x0E, R7 = 0 (y el borde de R7... ) con su numero de registro
+D 0x46DB 0x46EC regs_vdp  16 bytes (valor, 0x80 + registro): R2 = 0x1F, R5 = 0xF7, R11 = 0, R6 = 0x0E, R7 = 0, R23 = 0, R19 = 0x60, R46 = 0 (para la orden en curso)
 L 0x46EC sprites_fuera  Las dos tablas de atributos (0x7A00 y 0x7E00) con la Y 216 y el bufer de colores a 0xFF
 L 0x4714 borra_vram  Toda la VRAM a 0 (HMMV de 256 x 1024)
 D 0x471A 0x4729 orden_borra_vram  La orden de m01:4714
@@ -116,7 +116,7 @@ L 0x4767 sin_uso_paleta_de  Nadie la llama: 32 bytes de HL a la paleta y al VDP
 L 0x476F paleta_al_vdp  Los 16 colores de 0xD422 al VDP
 L 0x4786 paleta_negra  Todos los colores a negro, ya
 L 0x4796 fundido_negro  7 pasos de 0xD40D cuadros: cada color baja 1 en R, G y B
-L 0x47AA baja_un_color  Una componente (C: 0 R, 1 B, 2 G) de los 16 colores un paso hacia 0
+L 0x47AA baja_un_color  Una componente (C: 0 rojo, 1 verde, 2 azul) de los 16 colores un paso hacia 0; espera 0xD40D cuadros
 L 0x47EF fundido_a  Desde negro a la paleta de HL en 21 pasos (cada componente sube hacia la suya)
 L 0x4878 teclas_a_cero  Nada pulsado; repite cada 16 cuadros
 L 0x4886 lee_teclas  Joystick 1 (PSG 14) y teclado: cursores, espacio (bit 4), SHIFT (bit 5), F1 (bit 6), STOP (bit 7); 0xD401 lo pulsado, 0xD402 lo nuevo, 0xD403 la direccion (m01:4917); y una vuelta al azar
@@ -177,10 +177,10 @@ D 0x4F2A 0x4F98 dibujos_sprites  Los 55 dibujos hechos de sprites: puntero a su 
 D 0x4F98 0x51B9 listas_sprites  Las listas: (dy, dx, dibujo, color) por sprite, 0x80 acaba; el color con 0x40 (CC) se suma al del sprite anterior
 D 0x51B9 0x51E9 tipos_objeto  La rutina de cada uno de los 24 tipos de objeto
 L 0x51E9 obj_nada  Tipo 0: el objeto libre
-L 0x51EA cae_rapido  Abajo pulsado: cae a 0x80 (8 puntos por cuadro... ) en vez de a su velocidad
-L 0x51F6 mueve_y  Suma la velocidad (IX+6, en 1/8 de punto con signo) a la Y (IX+2, IX+3)
-L 0x523A mueve  Acelera (IX+7 a IX+4, X) y la velocidad IX+8 a IX+6; mueve la Y
-L 0x5250 sin_uso_tipo  Nadie la llama: el tipo del objeto por la tabla de m01:525E con IX+2D
+L 0x51EA cae_rapido  Mueve la Y: con abajo pulsado a 0x80 (4 puntos por cuadro), si no a su velocidad (IX+6)
+L 0x51F6 mueve_y  Suma la velocidad (IX+6 con signo, en 1/32 de punto) a la Y (IX+2 entera, IX+3 fraccion)
+L 0x523A mueve  X (IX+4) + IX+7, la Y con su velocidad, y la velocidad + IX+8 (frena o acelera)
+L 0x5250 especial_tipo  (desde m01:5276, jr z) la pareja de la caja es una especial: el objeto pasa al tipo de m01:525E segun cual (0x0C, 0x0F o 0x13)
 L 0x5261 obj_pareja_llega  Tipo 1: LA PAREJA DE PIEZAS NUEVA: toma la de la caja (IX+2C, 2D, la del objeto 7); si la columna de entrada esta ocupada (0xC716) es el final (m01:5E91); entra por arriba frenando 60 cuadros y pasa al tipo 2
 L 0x52D7 obj_pareja  Tipo 2: LA PAREJA CAYENDO: si toca abajo, tipo 3; si no, abajo rapido, izquierda/derecha, girar y se pinta
 L 0x52EB pinta_pareja  Las dos piezas (IX+0C y IX+0D) en su sitio, la segunda al lado segun el giro (IX+5) con el giro a medias de IX+0B (m01:534A)
@@ -200,7 +200,7 @@ L 0x5486 por_12  A x 12
 L 0x5490 entre_12  (A / 4) / 3 en 4 bits, de abajo arriba: la fila o columna de una coordenada
 L 0x54B8 obj_pareja_asentada  Tipo 3: LA PAREJA EN EL SUELO: aun se mueve durante IX+9 cuadros (abajo los acaba); si deja de tocar vuelve a caer; al acabar, se queda (m01:5504)
 L 0x54E3 vuelve_a_caer  Ya no toca: el tipo anterior
-L 0x54EF pieza_girada  La pieza A girada como la pareja (IX+5): el numero de la pieza en el tablero
+L 0x54EF pieza_girada  La pieza A girada como la pareja (IX+5): lo que se guarda en el tablero, 1-4 los codos y 5-6 los rectos (los rectos solo tienen dos giros)
 L 0x5504 deja_pareja  Las dos piezas al tablero si las dos tocan; si solo una, esa se queda y la otra sigue sola (tipo 4)
 D 0x5545 0x5549 segunda  Donde esta la segunda pieza en el tablero, por giro
 L 0x5549 deja_segunda  Se queda la segunda; la primera sigue sola
@@ -213,34 +213,34 @@ L 0x560B lado_pieza  Izquierda o derecha la pieza sola
 L 0x5640 toca_pieza  IX+0A: si la pieza sola tiene algo debajo
 L 0x5651 obj_pieza_asentada  Tipo 5: la pieza sola en el suelo, aun se mueve; al acabar se queda y vuelve el tipo 1
 L 0x5695 saca_pareja  LA PAREJA SIGUIENTE (al objeto 7): al azar de m01:56F6; cada 20 parejas (0xC818, y 2 mas cada vez) una pieza especial de las tres por turno (0xC81C)
-D 0x56F6 0x5776 parejas  128 parejas al azar: nibble alto la primera, bajo la segunda (tipos de pieza 1-5)
+D 0x56F6 0x5776 parejas  128 parejas al azar (el azar & 0x7F): nibble alto la primera, bajo la segunda; 0-3 codos (cuatro giros), 4-5 rectos (dos giros). Las 96 primeras son solo de codos; los rectos solo salen en las 32 ultimas
 L 0x5776 obj_caja  Tipo 7: LA CAJA DE LA PAREJA SIGUIENTE: pinta la pareja (o la especial, m01:57BE) en la caja mientras no esta entrando la nueva
 D 0x57BE 0x57C1 especiales  Los dibujos de las tres piezas especiales
-L 0x57C1 pon_tablero  El tablero vacio (m01:57F5) a 0xC700 y las salidas de la fase en las columnas 0 (pieza 0x0A) y 11 (0x09)
+L 0x57C1 pon_tablero  El tablero vacio (m01:57F5) a 0xC700 y, en las filas de 0xC812, las bocas: a la izquierda (columna 0) las de llegada (0x0A) y a la derecha (columna 11) las del agua (9)
 D 0x57F5 0x58F5 tablero_vacio  16 x 16: 0x0F la pared (columnas 0 y 11 y las dos filas de abajo), 0 libre
-L 0x58F5 pinta_casilla  La casilla L del tablero con la pieza A: HMMM de 12 x 12 desde la pagina 3 (columna = pieza, fila = estado)
+L 0x58F5 pinta_casilla  La casilla L del tablero con la pieza A: HMMM de 12 x 12 desde la pagina 3 (linea 0x3E0; columna = pieza: 1-4 codos, 5-6 rectos, 7 bloque, 8 pared, 9 y 0x0A bocas; 0x3F0 con agua)
 L 0x5948 pinta_tablero  Las 14 filas de 10 casillas
-L 0x5962 pinta_derecha  La columna de la derecha: la salida abierta (0x0A) por debajo del agua, la cerrada (9) por encima; la pared (8)
-L 0x59B2 pinta_izquierda  La columna de la izquierda: la entrada (9) o la pared (8)
+L 0x5962 pinta_derecha  La columna de la derecha (dos casillas de ancho): las bocas del agua desde la de ahora (0xD046) hacia abajo con el dibujo 0x0A, las de encima con el 9; la pared con el 8
+L 0x59B2 pinta_izquierda  La columna de la izquierda: las bocas de llegada (dibujo 9) o la pared (8)
 D 0x59D7 0x59E6 orden_pausa  HMMM del tablero (m01:4E81)
-L 0x59E6 obj_agua  Tipo 6: EL AGUA: entra por la salida mas baja de la izquierda y corre por las tuberias que encuentre (m01:5AA0) cuando cambia el tablero (0xC805)
+L 0x59E6 obj_agua  Tipo 6: EL AGUA: sale de la boca mas baja de la derecha y corre por las tuberias que encuentre (m01:5AA0) cada vez que cambia el tablero (0xC805); sin bocas, se acabo
 L 0x5A53 agua_gira  El dibujo del grifo segun la direccion
 L 0x5A69 trozo_p3  HMMM de 16 x B desde la pagina 3 (columna A, y D) al mismo sitio
 L 0x5A85 xy_casilla  La X y la Y de la casilla A
 L 0x5AA0 agua_corre  El agua avanza por las piezas: la tabla de m01:5AED da el paso y la direccion nueva; cada casilla llena (bit 4) se pinta con el sonido 0x13; en la 0x0A (la salida) se hace la tuberia (m01:5B8F); si no hay paso, se vacia (m01:5B6D)
 D 0x5AED 0x5B6D conexiones  Por pieza (1-8) y direccion de entrada (0-3): el paso en el tablero (+1, -1, +16, -16) y la direccion de salida (0 si no pasa, 4 la salida)
 L 0x5B6D agua_vacia  No pasa: el agua se va de todas las casillas y vuelve a buscar desde una salida mas arriba
-L 0x5B8F tuberia_hecha  LA TUBERIA LLEGA A LA SALIDA: recorre el camino, cuenta piezas (0xC807), marca lo que cuelga encima (bit 5), borra la tuberia, cuenta las casillas y las de la pieza 7 que habia (0xC808, 0xC809), cae lo de encima y los puntos
+L 0x5B8F tuberia_hecha  LA TUBERIA LLEGA: la recorre desde la boca contando piezas (0xC807) y marcando (bit 5) lo que esta encima de sus tramos que miran arriba; vacia las filas de debajo de su punto mas bajo (cuenta 0xC808 las casillas y 0xC809 los bloques marcados que habia), quita la tuberia, lo marcado se vuelve bloque (7) y cae todo
 L 0x5C78 cae_todo  Sonido 0x15 y lo de encima cae hasta que no se mueve nada (parpadeo del marco en cada paso)
 L 0x5CC1 suma_tuberia  Puntos (m01:636B), una tuberia menos (0xC80D); si quedan, el agua otra vez; si no, STAGE CLEAR
 L 0x5CF7 fase_hecha  STAGE CLEAR: la chica (m01:5FC8) 420 cuadros y el dibujo de la fase (m01:6461)
-L 0x5D16 obj_chica  Tipo 8: LA CHICA DE LAS BANDERAS: con la pareja entrando sube la bandera; al final de la partida sale volando (m01:5D5A)
-L 0x5E05 chica_dibujo  El dibujo A de la chica (16 x 16 de la pagina 3, linea 0x3D0)
-L 0x5E3A chica_borra  Borra donde estaba (tres HMMV)
+L 0x5D16 obj_chico  Tipo 8: EL NINO DE ARRIBA A LA DERECHA (16 x 16 en X 0xF0, Y 8, dibujos de la linea 0x3D0): con la pareja entrando cambia de dibujo; al acabarse la partida salta y cae por la pantalla (m01:5D5A)
+L 0x5E05 chico_dibujo  El dibujo A del nino (16 x 16 de la pagina 3, linea 0x3D0, columna A x 16)
+L 0x5E3A chico_borra  Borra el borde que deja al moverse (tres HMMV de una linea o dos columnas)
 L 0x5E91 se_acabo  LA PARTIDA SE ACABA: estado 1, el objeto 0 al tipo 9, sin agua ni caja, 600 cuadros, sin sprites
 L 0x5EAC obj_game_over  Tipo 9: GAME OVER, la musica 0x0D y hasta 600 cuadros o un boton; records (m01:605B) y al titulo
-L 0x5EF1 visita  Con los puntos por encima de 0xC80F de m01:5F2E sale la visita siguiente (tres en la partida): su dibujo y el objeto 0x0A
-D 0x5F2E 0x5F3A visitas  Tres visitas: puntos (millares), dibujo, sprites
+L 0x5EF1 visita  Al pasar los puntos de m01:5F2E sale el siguiente de los tres que cruzan la pantalla (uno por partida cada uno): su aviso y el objeto 0x0A
+D 0x5F2E 0x5F3A visitas  Tres, de 4 bytes: los puntos (0xC80F: 01 = 10.000, 10 = 100.000, 50 = 500.000), la linea del aviso, la velocidad de su animacion y su primer dibujo de sprites (0x29, 0x2B, 0x2D)
 L 0x5F3A obj_visita  Tipo 0x0A: cruza la pantalla de derecha a izquierda; al salir, 0xC814 + 1
 L 0x5F7D obj_luz  Tipo 0x0B: la luz que parpadea (mas rapida con la visita en pantalla)
 L 0x5FA3 luz  Pinta la luz encendida o apagada (A)
@@ -282,25 +282,978 @@ D 0x65E1 0x65EF orden_tramo2  HMMM de los tramos del marcador
 L 0x65EF borra_caja  Borra la caja de la pareja siguiente
 L 0x65F8 fondo_final  El fondo del final (m01:65FE)
 D 0x65FE 0x660D orden_final  HMMM del final
-L 0x660D obj_fuego  Tipo 0x17: los fuegos del final, en los sitios de m01:6655
+L 0x660D obj_fuego  Tipo 0x17: el final: en cada sitio de m01:6655 (cada 47 cuadros) los dibujos 0x34-0x37 y el sonido 0x17
 D 0x6655 0x667F fuegos  (x, y) de cada fuego; 0 acaba
 L 0x667F caja_marcador  Borra el marcador (dos HMMV)
 D 0x668B 0x66A9 ordenes_marcador  Las dos ordenes de m01:667F
-L 0x66A9 obj_especial_c  Tipo 0x13: la pieza especial del dibujo 0x31 entra (como el tipo 1)
-L 0x66F2 obj_especial_c2  Tipo 0x15: llega donde esta el agua: su dibujo y sonido
-L 0x672C sin_uso_especial  Nadie la llama (no esta en la tabla de tipos): una version de la pieza especial asentada
-L 0x674D obj_especial_c3  Tipo 0x16: se abre hacia los dos lados y borra las piezas 1-7 de su fila; los puntos y cae lo de encima
-L 0x67C1 obj_especial_b  Tipo 0x0F: la pieza especial del dibujo 0x33 entra
-L 0x680A obj_especial_b1  Tipo 0x10: cayendo (como la pareja, pero dos casillas del mismo dibujo)
+L 0x66A9 obj_esp_fila  Tipo 0x13: LA ESPECIAL QUE BORRA UNA FILA (dibujo 0x31) entra como la pareja (tipo 0x14 al caer, m01:695D)
+L 0x66F2 obj_esp_fila2  Tipo 0x15: asentada; si no esta justo en la punta del agua no hace nada y se va; si lo esta, tipo 0x16 y el sonido 0x13
+L 0x672C sin_uso_especial  Nadie la llama (no esta en la tabla de tipos): una especial asentada que se podia mover
+L 0x674D obj_esp_fila3  Tipo 0x16: sus dos mitades se abren hasta las paredes y se borran las piezas 1-7 de su fila; puntos (1 pieza, las borradas como casillas) y cae lo de encima
+L 0x67C1 obj_esp_barrena  Tipo 0x0F: LA ESPECIAL QUE TALADRA (dibujo 0x33, dos casillas del dibujo 0x30) entra como la pareja
+L 0x680A obj_esp_barrena1  Tipo 0x10: cae como una pareja (se mueve y gira)
 L 0x681A especial_b_pinta  Sus dos mitades
 D 0x6840 0x6848 especial_b_lado  Donde va la segunda mitad, por giro
-L 0x6848 obj_especial_b2  Tipo 0x11: se queda
-L 0x6876 sin_uso_especial_b  Nadie la llama: una version del tipo 0x10 asentado
-L 0x689A obj_especial_b3  Tipo 0x12: baja y borra lo que tiene debajo hasta el fondo
-L 0x68EC obj_especial_a  Tipo 0x0C: la pieza especial del dibujo 0x2F entra
-L 0x6931 especial_entra  Entra frenando como la pareja
-L 0x695D obj_especial_a1  Tipo 0x0D y 0x14: cayendo
-L 0x6976 obj_especial_a2  Tipo 0x0E: en el suelo; si queda justo donde esta el agua (m01:69C3)
-L 0x69BA especial_fin  La pieza especial acaba: vuelve el tipo 1
-L 0x69C3 sube_tablero  Hasta 4 veces, si la fila de arriba esta vacia: todo sube una fila, abajo una fila de la pieza 7, y las salidas suben; sonido 0x12
+L 0x6848 obj_esp_barrena2  Tipo 0x11: toca: tumbada (giro impar) bajara 48 puntos (4 filas, IX+6); de pie, hasta abajo; con el giro 2 (la otra mitad arriba) baja una casilla y queda como el giro 0
+L 0x6876 sin_uso_especial_b  Nadie la llama (no esta en la tabla de tipos): un tipo 0x11 que dejaba moverla un rato, como la pareja asentada
+L 0x689A obj_esp_barrena3  Tipo 0x12: baja un punto por cuadro borrando las casillas que pisa (una o dos, segun el giro) hasta la Y 0xA4 o IX+6 pasos; luego el agua mira de nuevo
+L 0x68EC obj_esp_sube  Tipo 0x0C: LA ESPECIAL QUE SUBE EL TABLERO (dibujo 0x2F) entra como la pareja
+L 0x6931 especial_entra  Entra frenando como la pareja (60 cuadros) y pasa al tipo siguiente con la velocidad de la fase
+L 0x695D obj_esp_cae  Tipos 0x0D y 0x14: una casilla cayendo (abajo, izquierda y derecha; no gira)
+L 0x6976 obj_esp_sube2  Tipo 0x0E: asentada (aun se mueve); al quedarse, si esta justo en la punta del agua sube el tablero (m01:69C3); si no, nada
+L 0x69BA especial_fin  La especial acaba (no se queda en el tablero): vuelve el tipo 1
+L 0x69C3 sube_tablero  4 veces: todo sube una fila y abajo entra una de bloques (7), las bocas y el agua suben con el; si arriba hay algo, o el agua o su boca se salen, SE ACABO la partida; sonido 0x12 cada fila
 D 0x6A40 0x6C00 restos_x86  Lo que quedo del disco de desarrollo: codigo x86 de PC; nadie lo lee
+C 0x4007 su segunda mitad: el destino del jp
+C 0x4010 la paleta cambia cada cuadro (0xD406)
+C 0x4015 0xC800-0xD7FF a cero: variables, bufer de sprites y objetos
+C 0x4049 m01:4B4B: A = 8, D = 0
+C 0x404F paleta a negro
+C 0x4052 interrupcion de cuadro encendida
+C 0x4055 pantalla encendida
+C 0x405B fundido desde negro (m01:47EF)
+C 0x4062 m01:4B4B: A = 3, D = 1
+C 0x4069 A = 4, D = 2
+C 0x4070 A = 5, D = 3
+C 0x4075 m01:4B6D
+C 0x4086 fundido desde negro
+C 0x408D A = 2, D = 0
+C 0x409B y salta a la musica del titulo
+C 0x40A1 se ve la pagina 1
+C 0x40A6 paleta a negro
+C 0x40AF fundido a la paleta del titulo
+C 0x40B5 la musica 1: la del titulo
+C 0x40BA espera espacio o SHIFT
+C 0x40BD funde la musica
+C 0x40C0 y la pantalla
+C 0x40C3 silencio
+C 0x40C6 a la tabla de records
+C 0x40C9 se ve la pagina 0
+C 0x40D7 los sprites se mandan en la interrupcion
+C 0x40DC un cuadro
+C 0x40DF STOP: la pausa
+C 0x40E2 el bufer de sprites desde el principio
+C 0x40E8 las teclas
+C 0x40EB y los 32 objetos
+C 0x40F0 el estado de la partida (0xC80A) a 0
+C 0x40F4 los puntos (BCD, 0xC80E-0xC811) a 0
+C 0x40FD 20 parejas hasta la primera especial (0xC818) y la cuenta (0xC81A)
+C 0x4106 la especial que toca (0xC81C) y las visitas (0xC814)
+C 0x4110 0xC80C = 1: la fase 1
+C 0x411C sprites fuera
+C 0x411F los objetos a cero
+C 0x4122 sin baile
+C 0x4126 el objeto 0 (0xD000): la pareja nueva (tipo 1)
+C 0x412B el 1 (0xD020): la caja de la siguiente (tipo 7), con su primera pareja
+C 0x4137 el 2 (0xD040): el agua (tipo 6)
+C 0x413C el 3 (0xD060): el nino (tipo 8)
+C 0x4141 el 5 (0xD0A0): el tipo 0x0B
+C 0x4155 B: la velocidad de la fase
+C 0x4170 0xC812 = (D, E): las salidas de la fase
+C 0x4177 el tablero (m01:57C1) y su dibujo
+C 0x4183 el tipo 0x0B apagado
+C 0x4187 sprites a la vista
+C 0x418A GET READY
+C 0x4190 el marcador: fase, nivel, tuberias y puntos
+C 0x419C fundido a la paleta de la partida
+C 0x41A2 60 cuadros
+C 0x41A7 el tablero otra vez (borra el cartel)
+C 0x41AA la musica de la fase: 0xC80C + 1
+C 0x41FE fundido a negro
+C 0x4201 se ve la pagina 3: la tabla
+C 0x4206 cinco filas
+C 0x4211 la orden de las cifras de los puntos
+C 0x421E la columna (0x30) y la fila
+C 0x4223 los 4 bytes BCD (m01:6315)
+C 0x4229 la fila siguiente: 16 lineas mas abajo
+C 0x4233 los nombres de los puntos
+C 0x423C en la columna 0x74
+C 0x424C la fase-nivel
+C 0x426A el nivel (dos cifras, m01:6279)
+C 0x4272 la fase, en la columna 0xB8
+C 0x4285 los nombres de la fase
+C 0x428E en la columna 0xCC
+C 0x429E la marca en el nivel elegido
+C 0x42A1 fundido a la paleta de la tabla
+C 0x42AB un cuadro
+C 0x42AE las teclas
+C 0x42B1 cursores o boton
+C 0x42BA al acabar, el titulo
+C 0x42C0 un cursor (bits 0-3)
+C 0x42C7 sonido 0x14
+C 0x42CC borra la marca
+C 0x42CF la direccion / 2 (0-3: arriba, derecha, abajo, izquierda... por m01:4917)
+C 0x42DD lo que se mueve la marca (0-3: nivel 1, 3, 5, 7)
+C 0x42E6 y la pinta
+C 0x42E9 espacio o SHIFT
+C 0x42EF borra la marca
+C 0x42F2 el nivel: marca x 2 + 1 (1, 3, 5, 7)
+C 0x42FC fundido a negro
+C 0x4302 y la partida
+C 0x4329 la orden de una letra
+C 0x4337 en la columna B
+C 0x433B y la fila C
+C 0x4340 tres letras
+C 0x4343 la letra x 8: su columna en la fuente
+C 0x434E HMMM
+C 0x4355 la siguiente, 8 puntos a la derecha
+C 0x436E la orden de la marca
+C 0x4379 la marca elegida (0-3) x 2: su sitio en m01:43A2
+C 0x438F HMMM
+C 0x43AA la orden HMMV de borrar
+C 0x43CB HMMV
+C 0x441A di; S#0 por defecto
+C 0x4420 bit 7 (F): interrupcion de cuadro
+C 0x4425 si no, S#1 y su bit 0 (FH: la de linea)
+C 0x4430 vuelve a S#0
+C 0x4436 una de linea: nada (las dos ramas acaban igual)
+C 0x444D R15 = 0
+C 0x4452 R2: la pagina que se ve (0xD4D2)
+C 0x445D los dos contadores de cuadros
+C 0x4463 R5: 0xF7 (0x7A00) o 0xFF (0x7E00) segun el bit 2 de 0xD409; nadie escribe 0xD409 (0 desde m01:4015): siempre 0x7E00
+C 0x448B 0xD405 lo sube la interrupcion
+C 0x449E nada nuevo
+C 0x44A4 R16 = 0: la paleta desde el color 0
+C 0x44AC 32 bytes al puerto 2
+C 0x44BF la copia de R1 de la BIOS (RG1SAV)
+C 0x44CD la copia de R8 (RG8SAV)
+C 0x44DB (dos jp seguidos: el de ahora y el que pone bien la bandera de abajo)
+C 0x44E1 R1 sin IE0
+C 0x44E8 R1 con IE0
+C 0x44EF RG0SAV
+C 0x4510 la copia
+C 0x4513 el puerto del VDP de la BIOS (0x0007) + 1: el de registros
+C 0x4518 al R1
+C 0x4529 al R8
+C 0x4558 el puerto de registros
+C 0x455D los bits 14-15 de HL
+C 0x4563 con el bit 16 (0xD4D7 = 4 la mitad de arriba)
+C 0x4568 a R14
+C 0x456E los 8 de abajo
+C 0x4571 los bits 8-13 con 0x40: escribir
+C 0x4577 C = el puerto de datos
+C 0x457A E = el byte, D = las vueltas de 256
+C 0x457E con C = 0, una vuelta menos
+C 0x4585 escribe B veces
+C 0x459B la direccion de la VRAM en DE
+C 0x45A1 B = las de abajo; D = las vueltas de 256
+C 0x45A7 otir: B bytes de HL
+C 0x45BE HL = el destino, DE = cuantos
+C 0x45C1 un byte de la VRAM a (HL)
+C 0x45E2 a R14
+C 0x45EA los bits 8-13 sin 0x40: leer
+C 0x45F6 R15 = 2: lee S#2
+C 0x4600 y vuelve a S#0
+C 0x4608 bit 0 (CE): el VDP aun trabaja
+C 0x460D 15 bytes: SX, SY, DX, DY, NX, NY, color, argumento y la orden
+C 0x4617 la orden
+C 0x461E R17 = 32, con autoincremento: de R32 en adelante
+C 0x4627 el puerto 3: los registros indirectos
+C 0x462C R32-R46: la ultima, la orden, la pone en marcha
+C 0x464B HMMC (0xF0)
+C 0x4654 el primer byte, en el color (R44)
+C 0x465D los 14 primeros parametros
+C 0x4663 R17 = 44 sin autoincremento: los bytes van todos a R44
+C 0x4671 los bytes que faltan (de 0xD420, NX x NY / 2) / 8: de 8 en 8
+C 0x469E R0 = 6: SCREEN 5 (M4 M3)
+C 0x46A9 R1 = 2: sprites de 16 x 16, pantalla apagada, sin interrupcion
+C 0x46B4 R8: color 0 opaco no, sprites a la vista (bit 1 a 0) y lo demas de la BIOS
+C 0x46C4 R9: 192 lineas y 60 Hz (bits 7 y 1 a cero)
+C 0x46D2 y los de la tabla
+C 0x46F0 la tabla de atributos de 0x7A00
+C 0x46F6 todo a 216: con la Y 216 no sale ningun sprite
+C 0x46FB y la de 0x7E00
+C 0x4706 los colores de los sprites en RAM (0xD442) a 0xFF
+C 0x4736 escribe A en la orden (su DY alto, la pagina)
+C 0x4753 R2 = 0x1F: la pagina 0
+C 0x475C 0x3F: la pagina 1
+C 0x4770 R16 = 0
+C 0x477D los 32 bytes de 0xD422 al puerto 2
+C 0x4786 los 32 bytes a cero
+C 0x4796 7 pasos
+C 0x4798 rojo
+C 0x479D verde
+C 0x47A2 azul
+C 0x47AB los 16 colores
+C 0x47B0 E = 0RRR0BBB, D = 00000GGG
+C 0x47BB rojo: los bits 4-6 de E
+C 0x47C6 verde: D
+C 0x47CE azul: los bits 0-2 de E
+C 0x47DA la paleta nueva para la interrupcion
+C 0x47DF y espera 0xD40D cuadros (al menos 1)
+C 0x47F0 empieza desde negro
+C 0x47FE 21 pasos
+C 0x4802 la paleta de ahora; B = 16 colores, C = 7 (la mascara de una componente)
+C 0x4808 D' = el azul de ahora
+C 0x480D B' = el rojo de ahora
+C 0x4816 C' = el verde de ahora
+C 0x481D L' = azul de destino - azul de ahora
+C 0x4823 E' = rojo de destino - rojo
+C 0x482D H' = verde de destino - verde
+C 0x4834 sube una componente: la que mas lejos esta (rojo, verde o azul)
+C 0x484C el color nuevo: 0RRR0BBB
+C 0x4856 y 00000GGG
+C 0x485E la paleta nueva para la interrupcion y la espera
+C 0x4879 lo nuevo, nada
+C 0x487C lo pulsado, nada (a 1 es suelto)
+C 0x4880 sin direccion
+C 0x4886 PSG R7: A y B como entradas/salidas de la BIOS (bits 6-7)
+C 0x4895 PSG R15: el bit 6 a 0, el joystick 1; los 4 de abajo a 1
+C 0x48A4 PSG R14: el joystick 1 (bits 0-3 cursores, 4-5 botones; 0 = pulsado)
+C 0x48A9 los bits 6-7 a 1 (F1 y STOP: del teclado)
+C 0x48AC fila 8 del teclado
+C 0x48B1 espacio: el boton 1 (bit 4)
+C 0x48B7 derecha (bit 7): bit 3
+C 0x48BC abajo (bit 6): bit 1
+C 0x48C1 arriba (bit 5): bit 0
+C 0x48C6 izquierda (bit 4): bit 2
+C 0x48CB fila 6
+C 0x48D0 F1 (bit 5): bit 6
+C 0x48D6 SHIFT (bit 0): el boton 2, bit 5
+C 0x48DB fila 7
+C 0x48E0 STOP (bit 4): bit 7
+C 0x48E7 arriba y abajo a la vez: ninguno
+C 0x48F1 izquierda y derecha a la vez: ninguno
+C 0x48F8 C = lo pulsado (1 = pulsado)
+C 0x48FE lo que antes no estaba
+C 0x4904 lo pulsado se guarda en 0xD401 (1 = pulsado)
+C 0x4905 la direccion por la tabla
+C 0x4913 y mezcla el azar
+C 0x4928 0xD407: L la semilla, H el puntero
+C 0x492C un byte cualquiera de la memoria (H sube cada vez)
+C 0x4930 con los contadores de cuadros
+C 0x4935 y las teclas
+C 0x4942 MSX-AUDIO?
+C 0x4948 si: 0xA0
+C 0x494B MSX-MUSIC?
+C 0x4951 si: 0x80
+C 0x4955 solo el PSG: 0
+C 0x4957 "APRLOPLL" en 0x4018: la ROM del FM-PAC
+C 0x4963 encontrado: NC
+C 0x4967 "OPLL" en 0x401C: el MSX-MUSIC de la maquina
+C 0x4976 el del FM-PAC hay que encenderlo: 1 en 0x7FF6 (WRSLT)
+C 0x4982 la tabla EXPTBL: cada slot, expandido o no
+C 0x4989 sin expandir: el slot C
+C 0x4993 expandido: los cuatro subslots
+C 0x49AF el siguiente slot
+C 0x49B6 NZ: no esta
+C 0x49BF RDSLT: un byte de HL en el slot A
+C 0x49DC 0xFB20 (HOKVLD) bit 0: hay BIOS extendida
+C 0x49E3 los ganchos de la interrupcion fuera mientras (con ret)
+C 0x49F5 el sitio de la pila para la respuesta
+C 0x49FA el slot de la pagina de la pila (RSLREG)
+C 0x4A0C el slot primario de esa pagina
+C 0x4A15 si es expandido, con el subslot (0xFCC5...)
+C 0x4A2F EXTBIO, D = 10: el MSX-AUDIO (Panasonic) deja su tabla en la pila
+C 0x4A37 si escribio algo en la pila, esta
+C 0x4A3E los ganchos de antes
+C 0x4A4B A = 0: con percusion
+C 0x4A50 la RAM del programa a la pagina 0 (ram:C00C) para su API
+C 0x4A54 prog2:1802 con los chips
+C 0x4A57 A = 3: las tablas de la musica de HL
+C 0x4A5F la BIOS a la pagina 0 (prog:0115)
+C 0x4A68 bit 6: sin percusion
+C 0x4A86 prog2:0A1B
+C 0x4A99 prog2:1948
+C 0x4AAD prog2:190C
+C 0x4AC1 10 canales, velocidad 0x0E, hacia 0x80 (abajo, hasta 0)
+C 0x4B05 hacia 0x0F (arriba)
+C 0x4B51 ram:C009: el bloque A (relativo al 1) a 0x8000
+C 0x4B58 D = 2 o 3: la mitad de arriba de la VRAM (bit 16)
+C 0x4B62 D impar: 0x8000 dentro de la mitad
+C 0x4B78 la mitad de abajo
+C 0x4B88 A = 6: el bloque 7
+C 0x4B94 el primer trozo a 0x0E000 (pagina 1, lineas 192-255)
+C 0x4B9D el segundo a 0x16000
+C 0x4BA8 el tercero a 0x1E000
+C 0x4BAF la direccion de la VRAM (DE) para escribir; C el puerto
+C 0x4BB3 el byte de control
+C 0x4BB5 0: acaba
+C 0x4BB8 bit 7 a 0: tal cual
+C 0x4BBB bit 7: repite
+C 0x4BC0 B veces el byte siguiente
+C 0x4BC8 B bytes tal cual
+C 0x4BCF HL tras el 0: donde empieza el trozo siguiente
+C 0x4BDD el puntero del dibujo A
+C 0x4BE9 donde va en el bufer (0xC800 apunta a la primera libre)
+C 0x4BEE 0x80: se acabo el dibujo
+C 0x4BF3 Y = dy + B
+C 0x4BF7 X = dx + C
+C 0x4BFC el numero de sprite (dibujo)
+C 0x4C00 y el color (con CC)
+C 0x4C06 la siguiente libre
+C 0x4C0C ya no hace falta mandarlo
+C 0x4C12 detras del ultimo, la Y 216: se acabo
+C 0x4C18 los 32 sprites (128 bytes) a 0x7E00
+C 0x4C24 los colores en 0x7C00 (16 por sprite)
+C 0x4C2B cuantos sprites hay
+C 0x4C32 el cuarto byte de cada uno: su color
+C 0x4C38 las 16 lineas del mismo color
+C 0x4C60 lo nuevo
+C 0x4C64 D = los botones nuevos
+C 0x4C67 izquierda o derecha nueva: vale ya
+C 0x4C6C izquierda o derecha mantenida
+C 0x4C74 cada 3 cuadros (tras los 8 primeros) vale otra vez
+C 0x4C87 0xC804: las teclas para mover la pareja
+C 0x4C8C nueva: 8 cuadros hasta repetir
+C 0x4CA2 espacio o SHIFT
+C 0x4CB9 32 objetos de 32 bytes
+C 0x4CBC el tipo (byte 0)
+C 0x4CC3 su rutina en la tabla
+C 0x4CCB la vuelta, al siguiente
+C 0x4CD0 IX al siguiente
+C 0x4D44 el fondo bajo el cartel
+C 0x4D47 la orden de una letra
+C 0x4D53 el codigo ASCII
+C 0x4D58 su letra en la fuente (0xFF: espacio, no se pinta)
+C 0x4D61 la columna: (letra & 0x1F) x 8
+C 0x4D6A la fila: 0x2C0 + (letra / 32) x 16 de la pagina 3... (bits 5-6 a 4-5)
+C 0x4D73 HMMM
+C 0x4D7A 8 puntos a la derecha hasta la columna 0xD4
+C 0x4D86 la segunda linea, 0x1C mas abajo
+C 0x51ED abajo
+C 0x51F1 4 puntos por cuadro
+C 0x51FA hacia arriba (negativa)
+C 0x5200 velocidad x 8 con signo: B C = la parte entera y la fraccion
+C 0x5210 la Y en 8.8
+C 0x521E hacia abajo
+C 0x523D la X
+C 0x5246 la velocidad cambia
+C 0x5264 ya entrando
+C 0x5267 la casilla de entrada (fila 1, columna 6) ocupada: se acabo
+C 0x526F la pareja de la caja (el objeto 1: IX + 0x20 + 0x0C)
+C 0x5275 0xFF: una especial (m01:5250)
+C 0x527E Y = 12, X = 0xE8: arriba a la derecha (la tuberia de entrada)
+C 0x5288 sin giro
+C 0x5296 frena 1 por cuadro
+C 0x529B empieza subiendo a 0xE4 (-28)
+C 0x52A0 y hacia la izquierda 1 punto por cuadro
+C 0x52A5 60 cuadros asi
+C 0x52AA el sonido 0x17
+C 0x52B3 con la visita en pantalla, quieta
+C 0x52BD al acabar los 60 cuadros, tipo 2
+C 0x52CE con la velocidad de caida de la fase
+C 0x52D7 algo debajo?
+C 0x52DE baja
+C 0x52E1 izquierda o derecha
+C 0x52E4 gira
+C 0x52EB IX+0B: el paso del giro en curso (0-15); IX+5 el giro (0-3)
+C 0x52F3 con el giro acabado (paso = giro x 4) no se mueve
+C 0x52FD un paso mas
+C 0x5306 la primera pieza: su dibujo (tipo x 4 con el paso, de 1 a 0x20)
+C 0x5317 en su Y y X
+C 0x5321 la segunda va donde dice m01:534A para el paso
+C 0x5335 su dibujo
+C 0x536D espacio o SHIFT
+C 0x5370 la casilla a la que iria la segunda pieza
+C 0x5381 ocupada: no gira
+C 0x5384 el giro siguiente (a la derecha)
+C 0x538D el sonido 0x10
+C 0x539A izquierda o derecha (con la repeticion de m01:4C5D)
+C 0x539D derecha
+C 0x53A2 izquierda: mira las casillas de la izquierda segun el giro
+C 0x53B6 12 puntos a la izquierda (una casilla)
+C 0x53BE el sonido 0x14
+C 0x53C4 derecha
+C 0x53D8 12 puntos a la derecha
+C 0x53F2 por el giro, las dos casillas de debajo (m01:541C)
+C 0x5405 la de la primera: 1 si hay algo
+C 0x540B la de la segunda
+C 0x5415 IX+0A: bit 0 la segunda, bit 1 la primera
+C 0x5430 la Y en multiplo de 4
+C 0x5438 30 cuadros para moverla aun
+C 0x543D el tipo siguiente (asentada)
+C 0x5444 el giro acabado
+C 0x544C el sonido 0x11
+C 0x5452 la fila: (Y - 8) / 12
+C 0x545F la columna: (X - 0x64) / 12
+C 0x5469 0xC700 + fila x 16 + columna
+C 0x546F (Y + 3)
+C 0x5486 x 4
+C 0x548B x 8 mas x 4
+C 0x5492 A / 4 (0-63)
+C 0x5496 la cuenta de 24, 12, 6 y 3 (division de 4 bits por restas)
+C 0x54B2 los bits salen al reves (1 = no cupo)
+C 0x54BF abajo pulsado: se acaba ya el margen
+C 0x54CA sigue tocando?
+C 0x54D3 se acabo el margen: se queda
+C 0x54D9 aun se mueve y gira
+C 0x54E7 el tipo de antes: cae otra vez
+C 0x54F0 orientacion + giro (0-3)
+C 0x54F6 con el bit 2 (recto o codo)
+C 0x54FB los rectos: sin el bit 1 de la orientacion
+C 0x5502 1-8
+C 0x5504 IX+0A: 3 las dos tocan, 2 la primera, 1 la segunda
+C 0x550D las dos: la primera al tablero
+C 0x551B el tablero cambio: el agua mira (0xC805)
+C 0x5520 la segunda, al lado segun el giro
+C 0x553C tipo 1: la pareja siguiente
+C 0x5549 la casilla de la segunda
+C 0x5569 tipo siguiente: la primera sigue sola
+C 0x5571 la primera al tablero
+C 0x558A la segunda sigue sola: ahora es IX+0C
+C 0x5590 se pone donde estaba la segunda
+C 0x55B5 algo debajo
+C 0x55C7 el paso del giro hacia el giro de ahora
+C 0x55DB el dibujo de la pieza con el paso
+C 0x55FC sin mirar si cabe: una pieza sola gira en su casilla
+C 0x5616 la casilla de la izquierda
+C 0x562B la de la derecha
+C 0x5643 la de debajo
+C 0x5648 1 si hay algo
+C 0x5658 abajo: se acaba el margen
+C 0x567A se queda en el tablero
+C 0x568C tipo 1: la pareja siguiente
+C 0x5695 cuantas faltan para la especial
+C 0x56A0 una pareja al azar
+C 0x56AD la segunda
+C 0x56B3 la primera
+C 0x56BE la especial: el sonido 0x16
+C 0x56C3 la proxima, 2 parejas mas lejos que esta
+C 0x56D0 IX+0C = 0xFF: especial; IX+0D: cual (0-2)
+C 0x56DB su aviso en el marcador: el dibujo 0xD0 o 0xD1 (bit 1 de cual) de la pagina 3
+C 0x56E7 la siguiente especial
+C 0x577C en la caja, Y = 12, X = 0xE8
+C 0x5791 su primera pareja
+C 0x5794 mientras entra una pareja o especial nueva (tipos 1, 0x0C, 0x0F, 0x13), la caja vacia
+C 0x57A3 una pareja: como la que cae
+C 0x57AA una especial: su dibujo
+C 0x57C4 256 bytes
+C 0x57CC el agua empieza abajo del todo (0xC7DB)
+C 0x57D1 la columna 0, filas 2-13: llegadas
+C 0x57DC la columna 11: bocas del agua
+C 0x57E5 12 filas
+C 0x57E7 bit a bit desde el 15
+C 0x58F6 la columna del dibujo en la pagina 3: (pieza & 0x0F) x 16
+C 0x5904 la fila: 0x3E0 + (pieza & 0xF0): el estado (0x10 con agua, 0x20 marcada)
+C 0x590F la X: 0x64 + columna x 12
+C 0x591D la Y: 8 + fila x 12
+C 0x592F 12 x 12
+C 0x593C HMMM
+C 0x5948 14 filas de 10 (columnas 1-10)
+C 0x595B la fila siguiente (16 - 10)
+C 0x5962 la columna 11, filas 2-13
+C 0x5967 C = la casilla del agua de ahora
+C 0x596B pared
+C 0x5970 por encima del agua: dibujo 9
+C 0x5974 desde el agua hacia abajo: dibujo 0x0A, en las columnas 11 y 12
+C 0x599A la pared: 8
+C 0x59B2 la columna 0
+C 0x59EC empieza mirando abajo del todo, columna 11
+C 0x59EF una boca (9)
+C 0x5A00 la fila de encima
+C 0x5A06 sin bocas: se acabo
+C 0x5A09 el agua en marcha
+C 0x5A11 IX+3: la casilla en la que esta (la de su izquierda)
+C 0x5A15 va hacia la izquierda (3)
+C 0x5A1F el tablero cambio: el agua avanza lo que pueda
+C 0x5A26 el grifo en su casilla
+C 0x5A2C cambio de direccion: su dibujo
+C 0x5A35 IX+9 cuenta cuadros (no se usa: B se pisa)
+C 0x5A44 el dibujo del agua: 0x21 + direccion x 2
+C 0x5A56 el trozo de la boca segun la direccion (m01:5A65)
+C 0x5A5E en la linea 0xE6 de la pagina 3... (D = 0xE6, B = 1 de alto)
+C 0x5A69 SY = A (la linea de la pagina 0)
+C 0x5A6F DY = D
+C 0x5A73 NY = B
+C 0x5A77 SX = DX = 0... (L = 0, H se queda)
+C 0x5A80 YMMM (0xE0): copia en la vertical
+C 0x5A86 X = 0x64 + columna x 12
+C 0x5A90 Y = 8 + fila x 12
+C 0x5AA4 la casilla del agua
+C 0x5AAA vacia: espera
+C 0x5AAC la boca de llegada: tuberia hecha
+C 0x5AB1 (pieza - 1) x 4 + direccion: la entrada de m01:5AED
+C 0x5AC1 el paso; 0: no encaja
+C 0x5AC6 la casilla siguiente
+C 0x5AD0 la direccion nueva
+C 0x5AD8 la casilla con agua (bit 4) y se pinta
+C 0x5ADF el sonido 0x13
+C 0x5AE4 6 cuadros por casilla
+C 0x5B6D el agua fuera de todo el tablero (bits 4-7)
+C 0x5B7F la boca siguiente hacia arriba
+C 0x5B8F la casilla mas baja (0xC806) a 0
+C 0x5B93 la boca de llegada pintada (0x0A)
+C 0x5B9B 30 cuadros
+C 0x5BA0 otra vez desde la boca del agua
+C 0x5BA7 B = -9 (las de la columna de bocas no cuentan); C = la direccion (3, hacia la izquierda)
+C 0x5BB0 (pieza - 1) x 4 + direccion... en m01:5AED
+C 0x5BCE 4: la llegada
+C 0x5BD3 una pieza mas
+C 0x5BD4 direccion de entrada x 4 + de salida
+C 0x5BD9 la vuelta: m01:5BEA
+C 0x5BDD los tramos que suben o bajan por un lado: lo de encima se marca
+C 0x5BEA la casilla mas baja del camino
+C 0x5BFF hacia arriba hasta la pared o una casilla con agua: marcadas (bit 5)
+C 0x5C10 las piezas del camino
+C 0x5C14 desde abajo a la derecha (fila 13, columna 10)
+C 0x5C1A hasta la fila de debajo de la casilla mas baja del camino
+C 0x5C21 si es la ultima fila, nada
+C 0x5C2A D: los 0x27 (bloque marcado); E: lo demas
+C 0x5C32 vacia
+C 0x5C40 0xC809 bloques, 0xC808 casillas
+C 0x5C49 lo de encima: la tuberia (bit 4) fuera
+C 0x5C5C y lo marcado (bit 5) se vuelve bloque (7)
+C 0x5C6F los sprites ya (sin esperar a la interrupcion)
+C 0x5C7D A' = 0: nada se movio
+C 0x5C7F de abajo arriba: cada casilla con la de encima
+C 0x5C87 vacia: baja la de encima
+C 0x5C93 algo bajo: A' distinto de 0
+C 0x5C98 la fila de encima
+C 0x5CA4 si bajo algo, el marco parpadea (dos HMMM de m01:6004) y otra vez
+C 0x5CC4 una tuberia menos
+C 0x5CCD la cuenta en el marcador
+C 0x5CD0 el agua vuelve a buscar boca desde abajo
+C 0x5CF1 al bucle con la pila limpia
+C 0x5CF7 STAGE CLEAR
+C 0x5CFD la chica de las banderas baila
+C 0x5D00 420 cuadros
+C 0x5D10 fundido y la pantalla de la fase hecha
+C 0x5D1C el dibujo 0 en (0xF0, 8)
+C 0x5D2E la partida sigue
+C 0x5D34 una pareja entrando (tipo 1): el dibujo 1
+C 0x5D3A si no, el 0
+C 0x5D5A se acabo la partida: salta
+C 0x5D61 el sonido 0x17
+C 0x5D79 frena 1; empieza subiendo a 0xF0 (-16); hacia la izquierda 1 punto por cuadro; 32 cuadros
+C 0x5D94 el salto: dibujos 4-7
+C 0x5DB8 cae: dibujos 7-10 al bajar; hasta la Y 0xA0
+C 0x5DD6 abajo: el dibujo 0x0C
+C 0x5DE0 la partida en el estado 2: GAME OVER
+C 0x5DF1 las chispas: dibujos 0x0D y 0x0E cada 16 cuadros
+C 0x5E0F DX = X, DY = Y; de la pagina 3, linea 0x3D0
+C 0x5E28 16 x 16
+C 0x5E35 HMMM
+C 0x5E4B HMMV de 14 x 1 (color 0): la linea de arriba
+C 0x5E63 y la de abajo
+C 0x5E78 y dos columnas a la derecha
+C 0x5E91 la partida en el estado 1
+C 0x5E96 el objeto 0 pasa a GAME OVER (tipo 9)
+C 0x5E9B sin caja ni agua
+C 0x5EA2 600 cuadros (en IX+2, IX+3)
+C 0x5EAC estado 1: espera a que el nino acabe de caer (m01:5DE0)
+C 0x5EB4 estado 2: GAME OVER y la musica 0x0D
+C 0x5EC4 la cuenta atras
+C 0x5ED5 o un boton
+C 0x5EDB los records y al titulo
+C 0x5EF4 ya salieron los tres
+C 0x5EF7 los 4 bytes del siguiente
+C 0x5F04 por encima de 999.999 no sale ninguno mas
+C 0x5F09 aun no llega
+C 0x5F0E la linea, la velocidad y el dibujo
+C 0x5F14 el aviso (2 lineas de A a 0xEE)
+C 0x5F1C el objeto 4 (0xD080): tipo 0x0A
+C 0x5F44 Y = 0xC0, X = 0xA4
+C 0x5F4E dos dibujos alternos, cada 2^IX+8 cuadros
+C 0x5F69 sube un punto por cuadro hasta la Y 0
+C 0x5F71 se va: libre
+C 0x5F75 uno mas
+C 0x5F93 parpadeo cada 64 cuadros, cada 16 con alguien cruzando
+C 0x5FAE encendida (A = 1): SX = 0x50 (dibujo de al lado); apagada: 0
+C 0x5FC8 la lista del baile
+C 0x5FD3 la musica 0x0C: la de fase hecha
+C 0x5FD9 0xC815: los cuadros que faltan (bits 0-6) y el brazo (bit 7)
+C 0x5FE4 el paso siguiente: sus cuadros
+C 0x5FED y cambia de brazo
+C 0x5FF2 la orden: brazo arriba (m01:6022) o abajo (m01:6013)... (0 o 15 bytes mas alla)
+C 0x605B 6: no entra
+C 0x6063 los puntos contra los cinco records
+C 0x6069 byte a byte (BCD, el alto primero)
+C 0x6092 el siguiente
+C 0x609C entra en el puesto 5 - B
+C 0x60A5 los de debajo bajan uno: puntos
+C 0x60B5 y nombres
+C 0x60C3 los puntos en su puesto
+C 0x60D7 lo mismo con nivel-fase
+C 0x60F8 su puesto
+C 0x6101 los de debajo bajan
+C 0x611E nivel y fase
+C 0x6128 en ninguna de las dos: nada
+C 0x6133 NAME ENTRY
+C 0x6139 la letra 0 y las tres a 0 (A)
+C 0x6146 cada cuadro: pinta, teclas y letra
+C 0x6154 izquierda o derecha
+C 0x615B derecha: la letra siguiente (32, da la vuelta)
+C 0x6174 izquierda: la anterior
+C 0x6189 espacio o SHIFT
+C 0x619A la 30 (la flecha de borrar): atras
+C 0x619E la letra siguiente; tras la tercera, hecho
+C 0x61AF la borrada queda en blanco (0xFF) y vuelve a la anterior
+C 0x61C1 el puesto en los puntos (6: ninguno)
+C 0x61C8 su nombre: 0xC833 + puesto x 3
+C 0x61E0 el puesto en nivel-fase
+C 0x61E7 su nombre: 0xC84C + puesto x 3
+C 0x61FF las letras sin parpadeo
+C 0x6209 fundido y la tabla de records
+C 0x621C las tres letras
+C 0x6225 la letra x 8: su columna en la fuente (fila 0x2C0 de la pagina 3)
+C 0x6234 8 puntos a la derecha
+C 0x623E cada 16 cuadros la letra que se elige se tapa (HMMV con 0xFF... el color 15)
+C 0x6276 LEVEL
+C 0x627A las decenas: la cifra x 8 + 0x50 (las cifras de la fuente, linea 0x2D0)
+C 0x627D cero: sin decenas
+C 0x628A las unidades
+C 0x62BA STAGE: una cifra
+C 0x62E6 PIPES: una cifra
+C 0x6312 los 4 bytes BCD
+C 0x6317 C = 0: aun no salio ninguna cifra distinta de cero
+C 0x631A la cifra alta
+C 0x631E un cero delante: no se pinta
+C 0x6322 desde aqui, todas
+C 0x6339 la cifra baja
+C 0x636B (piezas - 1) x 10
+C 0x637B casillas vaciadas x piezas
+C 0x638D bloques x piezas x 5
+C 0x63A5 el marcador y si toca alguien cruzando
+C 0x63B1 16 bits; C D E = 0
+C 0x63B7 cada bit a 1 suma su potencia de 2 en BCD
+C 0x640D 8 bits de A
+C 0x6413 DE x 2
+C 0x641B (nivel - 1) x 9 + fase veces
+C 0x642C suma C D E en BCD
+C 0x644D mas de 99.999.999: se queda en 99.999.999
+C 0x6464 se ve la pagina 2: el mapa
+C 0x6469 la orden de un tramo de tuberia
+C 0x6477 las de las fases ya hechas, de golpe
+C 0x647B fundido a la paleta del mapa
+C 0x6487 la casilla (x, y) del mapa; (0, 0): la fase acaba aqui
+C 0x6497 HMMM del tramo
+C 0x649C el sonido 0x14 y 20 cuadros
+C 0x64A8 el dibujo siguiente del tramo (8 a la derecha; al dar la vuelta, la fila siguiente)
+C 0x64BC fase + 1
+C 0x64C3 tras la 9: el final
+C 0x64C7 120 cuadros
+C 0x64D2 se ve la pagina 0
+C 0x64DD el final: dos objetos 0x17
+C 0x64E8 el segundo empieza mas tarde (IX+6 = 1 y 0x18)
+C 0x64F8 el fondo
+C 0x64FB los sitios de los fuegos
+C 0x6501 480 cuadros
+C 0x6525 el nivel siguiente
+C 0x6532 las A - 1 fases ya hechas
+C 0x6541 (0, 0): la fase siguiente
+C 0x65DC en el marcador, siempre las 9 (A = 10)
+C 0x65EF el trozo 0xC0-0xCF de la pagina 0 encima de la caja (16 lineas a 0xE0)
+C 0x660D cada 47 cuadros un sitio nuevo
+C 0x661D (0, x): se acabo
+C 0x663C el dibujo segun el tiempo que le queda
+C 0x66B0 la entrada ocupada: se acabo
+C 0x66CE su dibujo 0x31
+C 0x66F9 la punta del agua (el objeto 2: IX + 0x40)
+C 0x6714 el aviso en el marcador
+C 0x671D IX+0C y 0D: hasta donde se abren (desde su X)
+C 0x6754 la mitad izquierda hasta la X 0x64
+C 0x6768 la derecha hasta la 0xE8
+C 0x6782 abiertas del todo
+C 0x678B su fila
+C 0x6794 las piezas 1-7 (no la pared ni las bocas) se borran y se cuentan
+C 0x67A6 los puntos: 1 pieza, D casillas, sin bloques
+C 0x67B5 cae lo de encima (con el agua como objeto)
+C 0x67E6 su dibujo 0x33
+C 0x681A las dos mitades con el dibujo 0x30
+C 0x6856 la cuenta: (giro & 1) x 4 x 12
+C 0x6863 de pie (2): baja una casilla y se pone en 0
+C 0x689A hasta la Y 0xA4 (la fila de abajo)
+C 0x68A6 la casilla que pisa
+C 0x68AA la de abajo segun el giro
+C 0x68C2 tumbada (giro impar): tambien la de al lado
+C 0x68DD el agua mira y la especial acaba
+C 0x6910 su dibujo 0x2F
+C 0x6931 quieta con alguien cruzando
+C 0x694B la velocidad de la fase
+C 0x69A7 la punta del agua?
+C 0x69C3 los sprites antes de nada
+C 0x69CF la fila de arriba (1-10)
+C 0x69D9 con algo: se acabo
+C 0x69DE todo una fila arriba
+C 0x69E9 abajo, una fila de bloques
+C 0x69F3 las paredes de los lados
+C 0x6A07 la boca del agua sube una fila; si se sale por arriba, se acabo
+C 0x6A13 y la punta del agua
+C 0x6A2B 10 cuadros y el sonido 0x12
+C 0x6A38 los sprites otra vez
+C 0x443C iy
+C 0x443E af, bc, de y hl
+C 0x4442 y los alternativos
+C 0x4448 vuelve al programa
+C 0x44FF la copia de R0 (RG0SAV)
+C 0x4502 el puerto de registros
+C 0x4507 al R0
+C 0x450A valor y registro
+C 0x4539 0x80 + el numero de registro
+C 0x453D el puerto de la BIOS + 1
+C 0x4543 el valor
+C 0x4549 B = el byte
+C 0x454A la direccion
+C 0x454D el byte a la VRAM
+C 0x45CC la direccion de lectura
+C 0x45D0 (ei; el puerto queda en C)
+C 0x4683 de 8 en 8 bytes al R44
+C 0x4691 cuantos grupos quedan
+C 0x4696 acabado
+C 0x475E al R2
+C 0x4761 valor y registro
+C 0x4841 el verde mas lejos que el azul?
+C 0x4848 sube el verde
+C 0x486C 0xD40D cuadros por paso
+C 0x4871 el paso siguiente
+C 0x4994 subslot 0
+C 0x499B subslot 1
+C 0x49A2 subslot 2
+C 0x49A9 subslot 3
+C 0x4A6D los chips
+C 0x4A77 la musica de m01:4B49 (0x8000)
+C 0x4A7D la BIOS a la pagina 0
+C 0x4AD4 sin interrupcion de cuadro mientras
+C 0x4AD7 la RAM del programa a la pagina 0
+C 0x4ADB prog2:19AF
+C 0x4ADE la BIOS a la pagina 0
+C 0x4AE1 interrupcion otra vez
+C 0x4AE9 sin interrupcion
+C 0x4AEC el programa
+C 0x4AF1 prog2:19AF
+C 0x4AF4 la BIOS
+C 0x4AF7 interrupcion
+C 0x4B18 sin interrupcion
+C 0x4B1B el programa
+C 0x4B20 prog2:19AF
+C 0x4B23 la BIOS
+C 0x4B26 interrupcion
+C 0x4B2E sin interrupcion
+C 0x4B31 el programa
+C 0x4B36 prog2:19AF: el aviso
+C 0x4B3C y lo borra
+C 0x4B3F la BIOS
+C 0x4B42 interrupcion
+C 0x4B45 A = el aviso
+C 0x4AFF sin interrupcion
+C 0x4B02 el programa
+C 0x4B0A prog2:1958
+C 0x4B0D la BIOS
+C 0x4B10 interrupcion
+C 0x4A92 sin interrupcion
+C 0x4A95 el programa
+C 0x4A9C la BIOS
+C 0x4A9F interrupcion
+C 0x4AA7 sin interrupcion
+C 0x4AAA el programa
+C 0x4AB0 la BIOS
+C 0x4AB3 interrupcion
+C 0x4ABB sin interrupcion
+C 0x4ABE el programa
+C 0x4AC6 prog2:1958
+C 0x4AC9 la BIOS
+C 0x4ACC interrupcion
+C 0x4A83 la RAM del programa a la pagina 0
+C 0x4A89 la BIOS
+C 0x4A8C interrupcion
+C 0x4A48 sin interrupcion de cuadro mientras
+C 0x4A62 interrupcion otra vez
+C 0x4C59 el siguiente sprite (4 bytes)
+C 0x4C3B 16 veces: una por linea del sprite
+C 0x4CA7 0xD000-0xD3FF
+C 0x4CB0 a cero
+C 0x4CD9 cinco trozos de fondo de la pagina 1 al centro del tablero
+C 0x4CDF el segundo
+C 0x4CE5 el tercero
+C 0x4CEB el cuarto
+C 0x4CF1 el quinto
+C 0x4E81 STOP recien pulsado?
+C 0x4E87 sin sprites
+C 0x4E8A el fondo del tablero (m01:59D7)
+C 0x4E90 COFFEE BREAK
+C 0x4E96 espera otro STOP
+C 0x4EA3 los sprites otra vez
+C 0x4EA6 y el tablero
+C 0x5221 hacia abajo: velocidad x 8
+C 0x5225 C = la fraccion
+C 0x5228 B = la parte entera
+C 0x522C la Y en 8.8
+C 0x5232 mas la velocidad
+C 0x5233 guardada
+C 0x5250 cual especial (0-2)
+C 0x5255 su tipo en m01:525E
+C 0x525A el objeto cambia de tipo
+C 0x5309 tipo x 4
+C 0x530E mas el paso del giro (0-15)
+C 0x5312 con el bit 4 del tipo
+C 0x5316 los dibujos empiezan en 1
+C 0x5324 D = el paso
+C 0x5325 2 bytes por paso
+C 0x532B Y de la segunda
+C 0x5331 X de la segunda
+C 0x5338 tipo x 4
+C 0x533D mas el paso
+C 0x5345 desde 1
+C 0x5474 la fila x 16
+C 0x5479 la columna
+C 0x5481 mas la fila
+C 0x5483 en el tablero de 0xC700
+C 0x55CA B = el paso
+C 0x55CB el giro al que apunta el paso
+C 0x55D4 aun no: un paso mas
+C 0x55DE tipo x 4
+C 0x55E3 mas el paso
+C 0x55EB desde 1
+C 0x55EC en su Y y X
+C 0x560B izquierda o derecha (con repeticion)
+C 0x5611 derecha
+C 0x561A ocupada: no se mueve
+C 0x561D una casilla a la izquierda
+C 0x5625 el sonido 0x14
+C 0x562F ocupada: no
+C 0x5632 una casilla a la derecha
+C 0x563A el sonido 0x14
+C 0x5663 aun toca?
+C 0x566A se acabo el margen?
+C 0x5670 aun se mueve
+C 0x594F la casilla de HL
+C 0x5957 la siguiente de la fila
+C 0x5987 la boca cerrada (9), en las columnas 11 y 12
+C 0x5990 la de al lado
+C 0x599C la pared (8), en las columnas 11 y 12
+C 0x59B8 pared?
+C 0x59BC una boca de llegada: el dibujo 9
+C 0x59C7 la pared: el dibujo 8
+C 0x5B72 cada casilla sin los bits 4-7
+C 0x5B79 el tablero y las bocas de nuevo
+C 0x5B87 el agua vuelve a mirar
+C 0x5C04 la pared: acaba
+C 0x5C07 con agua (la tuberia): acaba
+C 0x5C0A marcada
+C 0x5C52 la de la izquierda
+C 0x5C55 la fila de encima
+C 0x5C94 la casilla de la izquierda
+C 0x5CA1 el tablero como quedo
+C 0x5CA8 el marco de un color
+C 0x5CB3 y del otro
+C 0x5CBE otra vuelta
+C 0x5CD7 una boca del agua (9)?
+C 0x5CDD la fila de encima
+C 0x5D8D estado 2: saltando
+C 0x5D97 sube frenando
+C 0x5D9A el dibujo segun lo que lleva (4-7)
+C 0x5DA9 32 cuadros
+C 0x5DB1 estado 3: cae
+C 0x5DF4 cuenta cuadros
+C 0x5DFC 0x0D o 0x0E, alternando
+C 0x5E3A X e Y del nino
+C 0x5E57 color 0
+C 0x5E5E HMMV
+C 0x5E6B HMMV
+C 0x5E80 2 x 14
+C 0x5E8C HMMV
+C 0x5F80 ya en marcha
+C 0x5F83 empieza la cuenta
+C 0x6069 el byte alto de los puntos
+C 0x606E menor que el nuestro: entramos aqui
+C 0x6071 mayor: el siguiente
+C 0x6073 igual: el byte siguiente
+C 0x6078 los segundos
+C 0x6083 los terceros
+C 0x608E los cuartos
+C 0x60C4 los 4 bytes BCD
+C 0x60DD el nivel del record
+C 0x60E2 menor que el nuestro: entramos
+C 0x60E5 mayor: el siguiente
+C 0x60E7 igual: por la fase
+C 0x6102 los nivel-fase (2 bytes)
+C 0x6110 y los nombres (3 bytes)
+C 0x6179 la letra que se elige (0-2)
+C 0x6184 una antes (32, da la vuelta)
+C 0x6222 la letra
+C 0x622A SX
+C 0x622D HMMM
+C 0x6248 la que se elige (0xC861) en la columna 0xA0 + 8 x ella
+C 0x6253 color 0xFF
+C 0x6258 HMMV encima
+C 0x628A la cifra baja x 8
+C 0x628F + 0x50: su columna
+C 0x6294 la columna siguiente
+C 0x629C HMMM
+C 0x62BD la cifra x 8
+C 0x62C2 + 0x50
+C 0x62C7 HMMM
+C 0x62DB la orden de PIPES
+C 0x62F3 HMMM
+C 0x62AF la orden de STAGE
+C 0x626B la orden de LEVEL
+C 0x6307 la orden de SCORE
+C 0x6334 la columna siguiente
+C 0x633A la cifra baja
+C 0x633F cero delante: no se pinta
+C 0x6342 desde aqui, todas
+C 0x6346 su columna
+C 0x634B HMMM
+C 0x6353 la columna siguiente
+C 0x6359 el byte siguiente
+C 0x63BD el bit vale: suma su potencia (3 bytes BCD)
+C 0x63C3 las centenas y millares
+C 0x63C9 las decenas de millar y mas
+C 0x63CF la potencia siguiente
+C 0x641E (nivel - 1) x 8
+C 0x6425 + (nivel - 1): x 9
+C 0x642A + la fase
+C 0x642F las dos cifras bajas
+C 0x6437 las siguientes
+C 0x643F las siguientes
+C 0x6447 las dos altas
+C 0x644F tantas veces como B
+C 0x6452 desborde: todo a 99
+C 0x6505 un cuadro
+C 0x6508 los sprites
+C 0x650B el bufer desde el principio
+C 0x6511 los objetos (los fuegos)
+C 0x6515 480 cuadros
+C 0x651A fundido
+C 0x6520 se ve la pagina 0
+C 0x6535 la casilla (x, y) del tramo
+C 0x6544 HMMM
+C 0x654A el dibujo siguiente
+C 0x6554 al dar la vuelta, la fila siguiente
+C 0x655E las fases que faltan
+C 0x6625 el sitio siguiente
+C 0x6628 su Y y X
+C 0x662E 47 cuadros
+C 0x6637 el sonido 0x17
+C 0x6641 los 4 dibujos, de 16 en 16 cuadros: 0x34-0x37
+C 0x664C en su sitio
+C 0x66A9 ya en marcha
+C 0x66B8 el sonido 0x17
+C 0x66BD Y = 12, X = 0xE8
+C 0x66C7 sin giro
+C 0x66D7 frena 1; sube a 0xE4; hacia la izquierda; 60 cuadros
+C 0x672F abajo: se acaba el margen
+C 0x6737 toca?
+C 0x6741 aun con margen: vuelve a mirar (el jr vuelve al principio y no mueve)
+C 0x67C1 ya en marcha
+C 0x67C8 la entrada ocupada: se acabo
+C 0x67D0 el sonido 0x17
+C 0x67D5 Y = 12, X = 0xE8
+C 0x67DF sin giro
+C 0x67EF frena 1; sube a 0xE4; hacia la izquierda; 60 cuadros
+C 0x680A toca?
+C 0x6811 baja, se mueve y gira como la pareja
+C 0x6825 la segunda mitad segun el giro (m01:6840)
+C 0x6831 su Y
+C 0x6837 su X
+C 0x6848 (IX+9 se gasta aqui sin efecto)
+C 0x684F tipo 0x12
+C 0x6876 abajo: se acaba el margen
+C 0x6881 toca?
+C 0x688B aun con margen: vuelve a mirar
+C 0x6891 se mueve y gira
+C 0x68EC ya en marcha
+C 0x68F2 la entrada ocupada: se acabo
+C 0x68FA el sonido 0x17
+C 0x68FF Y = 12, X = 0xE8
+C 0x6909 sin giro
+C 0x6919 frena 1; sube a 0xE4; hacia la izquierda; 60 cuadros
+C 0x695D toca?
+C 0x6964 baja y se mueve (no gira)
+C 0x696A su dibujo
+C 0x697D abajo: se acaba el margen
+C 0x6988 toca?
+C 0x6992 se acabo el margen?
+C 0x6998 aun se mueve
+C 0x699B su dibujo
