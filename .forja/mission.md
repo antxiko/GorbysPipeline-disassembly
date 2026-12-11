@@ -29,3 +29,14 @@ FINAL FIJADO (igual que Puyo):
  7) Web tres bloques EN/ES con Jekyll, README, avisos, .recomp.json.
  8) PREGUNTAR al usuario antes de publicar: repo antxiko/GorbysPipeline-disassembly (nombre a confirmar), Pages,
     portada (grupo compile) + noticia.
+
+## ESTADO 2026-12-11 noche: LISTO PARA SUBE (repasado punto por punto, commit local fcb6b22, gate verde)
+ 1) make verify sha1 igual; 51,3 %, 0 flojas; 13 tests; gate verde.  2) RLE + tablas con test contra el juego.
+ 3) Graficos: pantallas, mapa, bloque 7, casillas, 55 dibujos de sprites (1:1, enseñados al doble).
+ 4) GIF: arranque (no hay demo: la tabla vuelve al titulo a 1200 cuadros), partida, fase hecha, final, visitas,
+    pausa, game over, grifo_abajo.  5) 42 MP3; coteja_musica: titulo, fases 1-9, 0x0C y 0x0D iguales (PSG).
+ 6) EL-JUEGO + CURIOSIDADES (fallos medidos, compartido con Puyo).  7) docs EN/ES, README, LICENSE, .recomp.json,
+    make web 0 rotos.  8) FALTA SOLO EL OK DEL USUARIO para repo/Pages/portada/noticia.
+
+## PUBLICADO 2026-12-11 (OK del usuario: "sube")
+Repo antxiko/GorbysPipeline-disassembly (main, Pages main:/docs, 200 en / y /es/); portada cb5711d (grupo compile + noticia gorbyspipeline-publicado). LISTO PARA SUBE: subido.

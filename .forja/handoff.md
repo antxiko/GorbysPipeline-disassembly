@@ -35,6 +35,9 @@
   sustituir); si se pierde, rehacer THE-MUSIC.md con 14 secciones x 3 audios ?v=sha1[:8].
 - Falta: make web (jekyll + check_enlaces), mirar portada, commit, memoria, PREGUNTAR antes de publicar.
 
-## Pendiente (en orden)
+## Pendiente: SOLO el OK del usuario para publicar (commit fcb6b22). Lo de abajo es historico.
 5. Resultado del cotejo. 6. Redactar secretos. 7. Web EN/ES Jekyll (molde Puyo), README, .recomp.json.
 8. PREGUNTAR antes de publicar (repo antxiko/GorbysPipeline-disassembly, Pages, portada grupo Compile + noticia).
+
+## PUBLICADO 2026-12-11 (OK del usuario: "sube")
+Repo antxiko/GorbysPipeline-disassembly (main, Pages main:/docs, 200 en / y /es/); portada cb5711d (grupo compile + noticia gorbyspipeline-publicado). LISTO PARA SUBE: subido.
